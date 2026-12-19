@@ -754,7 +754,7 @@ const paraWidget=()=>{const H=hoje(),ab=tarefas().filter(t=>t&&!t.st&&t.d),hr=t=
  hj=ab.filter(t=>t.d<=H).map(t=>({t:t.t,h:t.h||'',atr:Math.max(0,dias(t.d,H))})).sort((a,b)=>(a.atr>14)-(b.atr>14)||b.atr-a.atr||hr(a).localeCompare(hr(b))||a.t.localeCompare(b.t)).slice(0,30),
  hb=habitos().filter(h=>habVale(h,H)&&!(h.log||[]).includes(H)).map(h=>({t:(h.emoji?h.emoji+' ':'')+h.nome,h:h.hora||''})).sort((a,b)=>hr(a).localeCompare(hr(b))).slice(0,30),
  pr=ab.filter(t=>t.d>H&&t.d<=soma(H,7)).sort((a,b)=>a.d.localeCompare(b.d)||hr(a).localeCompare(hr(b))).map(t=>({t:t.t,d:t.d,h:t.h||''})).slice(0,30),
- sem=[0,1,2,3,4,5,6].map(i=>{const d=soma(H,i);return ab.filter(t=>i?t.d===d:t.d<=d).length});
+ sem=[0,1,2,3,4,5,6].map(i=>{const d=soma(H,i);return ab.filter(t=>i?t.d===d:t.d<=d).length}),
  ultimos=n=>Array.from({length:n},(_,i)=>soma(H,i-n+1)),
  hist=habitos().slice(0,8).map(h=>{const lg=new Set(h.log||[]),ini=habIni(h),l=ultimos(84).map(d=>d<ini||!habVale(h,d)?'-':lg.has(d)?'x':d===H?'.':'o').join('');let st=0;for(let i=0;i<400;i++){const d=soma(H,-i);if(d<ini)break;if(!habVale(h,d))continue;if(lg.has(d))st++;else if(d!==H)break}return{t:(h.emoji?h.emoji+' ':'')+h.nome,s:st,l}}),
  fl=(S.it.get('focolog')||{}).data||{},foco=ultimos(7).map(d=>Math.max(+fl[d]||0,+LS.get('foco-'+d,0)||0)),
