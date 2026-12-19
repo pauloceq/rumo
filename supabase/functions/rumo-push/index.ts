@@ -1,0 +1,122 @@
+// Rumo: envia os avisos no celular (Web Push) e recebe os botões "Feito" e "Adiar" da notificação.
+// Roda a cada minuto pelo agendamento do banco (pg_cron). Não precisa de chave: só envia o que já está na hora.
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { enviaPush } from "./webpush.ts";
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
+const resp = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+const CONTATO = "https://pauloceq.github.io/rumo/";
+
+// ---- datas no fuso do Paulo
+const partes = (tz: string, d = new Date()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { dia: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday) };
+};
+const dt = (s: string) => new Date(s + "T12:00:00Z");
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const proxD = (d: string, rep: string): string => {
+  const x = dt(d);
+  if (rep === "dia") x.setUTCDate(x.getUTCDate() + 1);
+  else if (rep === "uteis") { do x.setUTCDate(x.getUTCDate() + 1); while (x.getUTCDay() === 0 || x.getUTCDay() === 6); }
+  else if (rep === "semana") x.setUTCDate(x.getUTCDate() + 7);
+  else if (rep === "quinzena") x.setUTCDate(x.getUTCDate() + 14);
+  else if (rep === "mes") x.setUTCMonth(x.getUTCMonth() + 1);
+  else if (rep === "ano") x.setUTCFullYear(x.getUTCFullYear() + 1);
+  else if (rep.startsWith("semana:")) { const ds = rep.slice(7).split(",").map(Number); do x.setUTCDate(x.getUTCDate() + 1); while (!ds.includes(x.getUTCDay())); }
+  else x.setUTCDate(x.getUTCDate() + 1);
+  return iso(x);
+};
+const habVale = (h: any, dia: string) => { const f = h.freq || "dia", w = dt(dia).getUTCDay(); return f === "dia" || (f === "uteis" && w > 0 && w < 6) || (f.startsWith("semana:") && f.slice(7).split(",").map(Number).includes(w)); };
+
+async function enviaUsuario(uid: string, payload: Record<string, unknown>, chaves: any) {
+  const { data: subs } = await sb.from("rumo_push").select("endpoint, sub").eq("user_id", uid);
+  let ok = 0;
+  for (const s of subs || []) {
+    try {
+      const r = await enviaPush(s.sub, JSON.stringify(payload), chaves, CONTATO);
+      if (r.status === 404 || r.status === 410) await sb.from("rumo_push").delete().eq("endpoint", s.endpoint);
+      else if (r.ok) ok++;
+      else console.log("push", r.status, await r.text());
+    } catch (e) { console.log("push erro", String(e)); }
+  }
+  return ok;
+}
+
+async function roda() {
+  const agora = new Date();
+  const { data: cfgs } = await sb.from("rumo_vapid").select("user_id, pub, priv, cfg");
+  const porUser = new Map((cfgs || []).map((c: any) => [c.user_id, c]));
+  // 1) avisos marcados (tarefas e hábitos)
+  const { data: av } = await sb.from("rumo_avisos").select("*").eq("enviado", false).lte("quando", agora.toISOString()).gte("quando", new Date(agora.getTime() - 864e5).toISOString()).limit(200);
+  let n = 0;
+  for (const a of av || []) {
+    await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id);
+    const c: any = porUser.get(a.user_id);
+    if (!c) continue;
+    n += await enviaUsuario(a.user_id, { title: a.titulo, body: a.corpo || "", url: a.url || "./", tag: a.id, id: a.id, token: a.token, acoes: a.id.startsWith("t-") }, c);
+  }
+  // 2) resumo da manhã e pergunta do fim do dia
+  for (const c of cfgs || []) {
+    const cfg = c.cfg || {}, tz = cfg.tz || "America/Sao_Paulo", p = partes(tz, agora);
+    for (const tipo of ["manha", "noite"]) {
+      if (!cfg[tipo] || cfg[tipo] !== p.hm) continue;
+      const id = `${tipo}-${p.dia}`;
+      const { error } = await sb.from("rumo_avisos").insert({ user_id: c.user_id, id, quando: agora.toISOString(), titulo: tipo, enviado: true, token: crypto.randomUUID() });
+      if (error) continue; // já enviado hoje
+      const { data: its } = await sb.from("rumo_itens").select("id, k, data").eq("user_id", c.user_id).eq("apagado", false).in("k", ["tarefa", "habito"]);
+      const T = (its || []).filter((i: any) => i.k === "tarefa" && !i.data.st && i.data.d && i.data.d <= p.dia);
+      const hoje = T.filter((i: any) => i.data.d === p.dia), atras = T.filter((i: any) => i.data.d < p.dia);
+      const H = (its || []).filter((i: any) => i.k === "habito" && !i.data.arq && habVale(i.data, p.dia));
+      let title = "", body = "", url = "./#hoje";
+      if (tipo === "manha") {
+        title = `Bom dia! ${hoje.length} ${hoje.length === 1 ? "tarefa" : "tarefas"} para hoje`;
+        const ord = [...hoje].sort((a: any, b: any) => (a.data.h || "99").localeCompare(b.data.h || "99"));
+        body = ord.slice(0, 4).map((i: any) => (i.data.h ? i.data.h + " " : "• ") + i.data.t).join("\n") + (atras.length ? `\n${atras.length} atrasada(s)` : "");
+      } else {
+        const falta = H.filter((h: any) => !(h.data.log || []).includes(p.dia));
+        title = "Fim do dia: quais atividades você fez hoje?";
+        body = (falta.length ? "Falta marcar: " + falta.map((h: any) => h.data.nome).join(", ") : "Todos os hábitos de hoje marcados. 👏") + (hoje.length ? `\n${hoje.length} tarefa(s) de hoje ainda abertas` : "");
+        url = "./#habitos";
+      }
+      n += await enviaUsuario(c.user_id, { title, body, url, tag: id }, c);
+    }
+  }
+  return { enviados: n };
+}
+
+// botões da notificação: "feito" e "adiar"
+async function acao(b: any) {
+  if (!b?.id || !b?.token || !["feito", "adiar"].includes(b.acao)) return resp({ erro: "pedido inválido" }, 400);
+  const { data: a } = await sb.from("rumo_avisos").select("*").eq("id", b.id).eq("token", b.token).maybeSingle();
+  if (!a) return resp({ erro: "aviso não encontrado" }, 404);
+  if (b.acao === "adiar") {
+    await sb.from("rumo_avisos").update({ quando: new Date(Date.now() + (b.min || 30) * 6e4).toISOString(), enviado: false }).eq("user_id", a.user_id).eq("id", a.id);
+    return resp({ ok: true });
+  }
+  const iid = a.id.slice(2);
+  const { data: it } = await sb.from("rumo_itens").select("*").eq("user_id", a.user_id).eq("id", iid).maybeSingle();
+  if (!it) return resp({ erro: "tarefa não encontrada" }, 404);
+  const d = { ...it.data }, cfg: any = (await sb.from("rumo_vapid").select("cfg").eq("user_id", a.user_id).maybeSingle()).data?.cfg || {};
+  const hoje = partes(cfg.tz || "America/Sao_Paulo").dia;
+  if (d.rep && d.d) {
+    let n = proxD(d.d, d.rep);
+    while (n <= hoje) n = proxD(n, d.rep);
+    d.feitos = [...(d.feitos || []), hoje].slice(-400);
+    d.d = n;
+    d.sub = (d.sub || []).map((s: any) => ({ ...s, f: false }));
+  } else { d.st = 1; d.fe = hoje; }
+  await sb.from("rumo_itens").update({ data: d, updated_at: new Date().toISOString() }).eq("user_id", a.user_id).eq("id", iid);
+  return resp({ ok: true });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    if (req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      if (b && b.acao) return await acao(b);
+    }
+    return resp(await roda());
+  } catch (e) { console.log(String(e)); return resp({ erro: String(e) }, 500); }
+});
