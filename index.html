@@ -748,7 +748,15 @@ let carregando=false;async function carrega(){if(carregando)return;carregando=tr
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){puxa();envia()}});setInterval(()=>{if(document.visibilityState==='visible')puxa()},60000);
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='atualiza')puxa()});
  let dia=hoje();setInterval(()=>{if(hoje()!==dia){dia=hoje();desenha();revisaAvisos()}},60000)}
-window.RUMO={comEmo,emoHab,importaTTApi,S,lerTx,nova,conclui,importaTT,proxD,quandoTk,quandoHab,tarefas,listas,habitos,desenha,salva};
+// Resumo para o widget do celular: tarefas de hoje e atrasadas, hábitos do dia, próximos 7 dias.
+const paraWidget=()=>{const H=hoje(),ab=tarefas().filter(t=>t&&!t.st&&t.d),hr=t=>t.h||'99:99',
+ dias=(a,b)=>Math.round((dt(b)-dt(a))/864e5),
+ hj=ab.filter(t=>t.d<=H).map(t=>({t:t.t,h:t.h||'',atr:Math.max(0,dias(t.d,H))})).sort((a,b)=>(a.atr>14)-(b.atr>14)||b.atr-a.atr||hr(a).localeCompare(hr(b))||a.t.localeCompare(b.t)).slice(0,30),
+ hb=habitos().filter(h=>habVale(h,H)&&!(h.log||[]).includes(H)).map(h=>({t:(h.emoji?h.emoji+' ':'')+h.nome,h:h.hora||''})).sort((a,b)=>hr(a).localeCompare(hr(b))).slice(0,30),
+ pr=ab.filter(t=>t.d>H&&t.d<=soma(H,7)).sort((a,b)=>a.d.localeCompare(b.d)||hr(a).localeCompare(hr(b))).map(t=>({t:t.t,d:t.d,h:t.h||''})).slice(0,30),
+ sem=[0,1,2,3,4,5,6].map(i=>{const d=soma(H,i);return ab.filter(t=>i?t.d===d:t.d<=d).length});
+ return{at:new Date().toISOString().slice(0,19)+'Z',dia:H,hoje:hj,hab:hb,prox:pr,sem}};
+window.RUMO={paraWidget,comEmo,emoHab,importaTTApi,S,lerTx,nova,conclui,importaTT,proxD,quandoTk,quandoHab,tarefas,listas,habitos,desenha,salva};
 if(!window.RUMO_TESTE)inicia();
 </script>
 </body>
