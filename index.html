@@ -197,6 +197,27 @@ main{background:var(--bg)}
  #app.det #det::before{content:'';position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:var(--bg3)}
  @keyframes sobe{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 }
+/* rodada 2: tarefas da mesma seção num bloco só */
+.corpo .tk{border-radius:0;margin:0;border:1px solid var(--ln);border-top-width:0;background:var(--card)}
+.corpo .tk:hover{box-shadow:none;background:var(--bg2)}
+.corpo .grp+.tk,.corpo .tk:first-child,.corpo .chips+.tk,.corpo .agora .tk{border-top-width:1px;border-top-left-radius:12px;border-top-right-radius:12px}
+.corpo .tk:not(:has(+ .tk)){border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+.corpo .tk:has(+ .tk){border-bottom-left-radius:0;border-bottom-right-radius:0}
+.corpo .tk.atr{box-shadow:inset 3px 0 0 var(--red)}
+.corpo .tk.esp{box-shadow:inset 3px 0 0 var(--ora)}
+.corpo .tk.feito{background:var(--bg2)}
+.agora .tk{border:0!important;border-radius:10px!important;margin:4px 0!important}
+.hab{border-radius:14px}
+.emo{display:inline-block;width:1.6em;text-align:left;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+@media (max-width:760px){
+ #tab{background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ #tab button span:not(.mais span){font-weight:500}
+ body.tecl #tab{display:none}
+ #app.det #det{height:86dvh;z-index:40}
+ #veu.det{display:block}
+}
+#toast{width:max-content;max-width:min(92vw,460px)}#toast span{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -260,7 +281,7 @@ const proxD=(d,rep)=>{const x=dt(d);if(rep==='dia')x.setDate(x.getDate()+1);else
 const LEMB=[['','Sem aviso'],['0','Na hora'],['5','5 min antes'],['15','15 min antes'],['30','30 min antes'],['60','1 hora antes'],['1440','1 dia antes']];
 // "Ligar pro Renan amanhã 10h #rp ~FIEMG !!", "pagar internet todo dia 10", "academia seg, qua e sex 7h"
 const lerTx=(t,base=hoje())=>{let s=' '+t+' ',d='',h='',rep='',pri=0,tags=[],lista='';const tira=re=>{const m=s.match(re);if(m)s=s.replace(m[0],' ');return m};const prox=w=>{const x=dt(base);do x.setDate(x.getDate()+1);while(x.getDay()!==w);return iso(x)};let m;
- while(m=tira(/\s#([\p{L}\p{N}_-]+)/u))tags.push(m[1]);
+ while(m=tira(/\s#([\p{L}\p{N}_-]+)/u))tags.push(m[1]);while(m=tira(/\s(@[\p{L}\p{N}_-]+)/u))tags.push(m[1].toLowerCase());
  if(m=tira(/\s[~^]([\p{L}\p{N}_ -]+?)(?=\s(?:[#!]|$)|\s*$)/u))lista=m[1].trim();
  if(m=tira(/\s(!{1,3})(?=\s)/))pri=m[1].length;if(tira(/\s(urgente|prioridade alta)(?=[\s,.])/i))pri=3;
  if(tira(/\s(todos os dias|todo dia(?! \d)|diariamente)(?=[\s,.])/i))rep='dia';else if(tira(/\s(dias [uú]teis|de segunda a sexta)(?=[\s,.])/i))rep='uteis';else if(tira(/\s(a cada (2|duas) semanas|quinzenalmente)(?=[\s,.])/i))rep='quinzena';else if(m=tira(/\s(?:todo|toda|todas as|todos os) (?:dia )?(\d{1,2})(?: de cada m[eê]s)?(?=[\s,.])/i)){rep='mes';const n=+m[1],x=dt(base);if(x.getDate()>n)x.setMonth(x.getMonth()+1);x.setDate(n);d=iso(x)}else if(tira(/\s(toda semana|semanalmente)(?=[\s,.])/i))rep='semana';else if(tira(/\s(todo m[eê]s|mensalmente)(?=[\s,.])/i))rep='mes';else if(tira(/\s(todo ano|anualmente)(?=[\s,.])/i))rep='ano';
@@ -357,9 +378,9 @@ function nav(){const r=S.rota,cont=f=>abertas().filter(f).length||'',L=listas(),
  ${it('config',I('cfg'),'Configurações')}`;setSync(S.sync)}
 function tab(){const r=S.rota;const b=(id,ico,n)=>`<button data-go="${id}" class="${r===id?'on':''}">${I(ico)}<span>${n}</span></button>`;$('#tab').innerHTML=`${b('hoje','hoje','Hoje')}${b('entrada','entrada','Entrada')}<button class="mais" data-act="rapido" aria-label="Nova tarefa"><span>${I('mais')}</span></button>${b('habitos','hab','Hábitos')}<button data-act="menu">${I('menu')}<span>Menu</span></button>`}
 
-const linhaTk=(t,o={})=>{const l=lista(t.l),at=atrasada(t),sb2=(t.sub||[]);return`<div class="tk${t.st?' feito':''}${t.st===2?' nao':''}${S.sel===t._id?' sel':''}" data-tk="${t._id}" draggable="true">
+const linhaTk=(t,o={})=>{const l=lista(t.l),at=atrasada(t),sb2=(t.sub||[]);return`<div class="tk${t.st?' feito':''}${t.st===2?' nao':''}${at&&!t.esp?' atr':''}${t.esp&&!t.st?' esp':''}${S.sel===t._id?' sel':''}" data-tk="${t._id}" draggable="true">
  <button class="ck p${+t.pri||0}${t.st?' f':''}" data-act="ck" data-id="${t._id}" aria-label="${t.st?'Reabrir':'Concluir'} ${E(t.t)}">${t.st?I('ok'):''}</button>
- <div class="tx"><div class="tt">${t.fx?'<span class="pin">📌</span> ':''}${E(t.t)}</div><div class="meta">${t.st===2?'<span>Não vou fazer</span>':''}${t.esp?`<span style="color:var(--ora)">⏳ ${E(t.esp)}</span>`:''}${+t.adiada>=2&&!t.st?`<span style="color:${+t.adiada>=3?'var(--red)':'var(--ora)'}" title="Adiada ${t.adiada} vezes">↻ ${t.adiada}x${+t.adiada>=3?' · decida':''}</span>`:''}${t.est?`<span>⏱ ${durN(+t.est)}</span>`:''}
+ <div class="tx"><div class="tt">${t.fx?'<span class="pin">📌</span> ':''}${(m=>m?`<span class="emo">${m[0].trim()}</span>${E(t.t.slice(m[0].length))}`:E(t.t))(String(t.t).match(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u))}</div><div class="meta">${t.st===2?'<span>Não vou fazer</span>':''}${t.esp?`<span style="color:var(--ora)">⏳ ${E(t.esp)}</span>`:''}${+t.adiada>=2&&!t.st?`<span style="color:${+t.adiada>=3?'var(--red)':'var(--ora)'}" title="Adiada ${t.adiada} vezes">↻ ${t.adiada}x${+t.adiada>=3?' · decida':''}</span>`:''}${t.est?`<span>⏱ ${durN(+t.est)}</span>`:''}
  ${t.d&&!o.semData?`<span class="${at?'at':t.d===hoje()?'hj':''}">${curta(t.d)}${t.h?' '+t.h:''}</span>`:t.h?`<span>${t.h}</span>`:''}
  ${t.rep?`<span title="${E(repN(t.rep))}">${I('rep')}</span>`:''}${t.lemb!==''&&t.lemb!=null&&t.d?`<span>${I('sino')}</span>`:''}
  ${sb2.length?`<span>${I('sub')} ${sb2.filter(s=>s.f).length}/${sb2.length}</span>`:''}
@@ -421,7 +442,7 @@ function vCfg(){const c=cfg(),perm=typeof Notification!=='undefined'?Notificatio
  <div class="card"><h2>👤 Conta</h2><p>${E(S.user?.email||'')}</p><button class="btn ver" data-act="sair">Sair</button></div>
  <p style="color:var(--tx3);font-size:12px">Dica: na caixa de adicionar, escreva do jeito que fala — "Ligar pro Renan amanhã 10h #rp ~FIEMG !!". <b>#</b> etiqueta, <b>~</b> lista, <b>!</b> a <b>!!!</b> prioridade, "todo dia", "toda segunda e quarta", "dia 10", "15/01".</p></div>`}
 
-function det(){const t=S.sel&&tk(S.sel);if(!t){$('#app').classList.remove('det');$('#det').innerHTML='';return}$('#app').classList.add('det');const L=listas();
+function det(){const t=S.sel&&tk(S.sel);$('#veu').classList.toggle('det',!!t&&innerWidth<=760);if(!t){$('#app').classList.remove('det');$('#det').innerHTML='';return}$('#app').classList.add('det');const L=listas();
  $('#det').innerHTML=`<div class="dtop"><button class="ck p${+t.pri||0}${t.st?' f':''}" data-act="ck" data-id="${t._id}" aria-label="Concluir">${t.st?I('ok'):''}</button><span style="flex:1;color:var(--tx3);font-size:13px">${t.st?'Concluída '+curta(t.fe||'').toLowerCase():atrasada(t)?'<span style="color:var(--red)">Atrasada</span>':''}</span><button class="ico" data-act="apaga" data-id="${t._id}" title="Excluir">${I('lixo')}</button><button class="ico" data-act="fecha" title="Fechar">${I('x')}</button></div>
  <textarea class="dtit" id="dTit" rows="1" aria-label="Título">${E(t.t)}</textarea>
  <div class="campo"><span>Data</span><div class="lin"><input type="date" id="dD" value="${E(t.d||'')}" style="flex:1"><input type="time" id="dH" value="${E(t.h||'')}" style="width:110px"></div></div>
@@ -556,11 +577,13 @@ document.addEventListener('drop',e=>{const a=alvoDrop(e),id=e.dataTransfer.getDa
  muda(id,p);desenha();toast(msg+'.',()=>{salva(id,'tarefa',ant);desenha()})});
 (()=>{let x0=0,y0=0,row=null,dx=0,ativo=false;
  document.addEventListener('pointerdown',e=>{const r=e.target.closest('.corpo .tk[data-tk]');if(!r||e.pointerType==='mouse'||e.target.closest('button,input,a'))return;row=r;x0=e.clientX;y0=e.clientY;dx=0;ativo=false});
- document.addEventListener('pointermove',e=>{if(!row)return;const ddx=e.clientX-x0,ddy=e.clientY-y0;if(!ativo){if(Math.abs(ddy)>12){row=null;return}if(Math.abs(ddx)<14)return;ativo=true;if(!row.querySelector('.swp'))row.insertAdjacentHTML('beforeend','<div class="swp"></div>')}dx=ddx;row.style.transform=`translateX(${dx}px)`;const sw=row.querySelector('.swp');sw.style.opacity=Math.min(1,Math.abs(dx)/80);sw.style.background=dx>0?'var(--gre)':'var(--ora)';sw.style.justifyContent=dx>0?'flex-start':'flex-end';sw.textContent=dx>0?'✓ Feita':'Amanhã →';sw.style.transform=`translateX(${-dx}px)`});
- const fim=()=>{if(!row)return;const r=row,id=r.dataset.tk;row=null;r.style.transform='';const sw=r.querySelector('.swp');if(sw)sw.remove();if(!ativo)return;if(dx>80){try{navigator.vibrate?.(12)}catch(e){}conclui(id)}else if(dx<-80){try{navigator.vibrate?.(12)}catch(e){}const t=tk(id),ant={...t};delete ant._id;muda(id,{d:soma(t.d&&t.d>hoje()?t.d:hoje(),1)});desenha();toast('Passada para amanhã.',()=>{salva(id,'tarefa',ant);desenha()})}};
+ document.addEventListener('pointermove',e=>{if(!row)return;const ddx=e.clientX-x0,ddy=e.clientY-y0;if(!ativo){if(Math.abs(ddy)>10){row=null;return}if(Math.abs(ddx)<18||Math.abs(ddx)<Math.abs(ddy)*2)return;ativo=true;if(!row.querySelector('.swp'))row.insertAdjacentHTML('beforeend','<div class="swp"></div>')}dx=ddx;row.style.transform=`translateX(${dx}px)`;const sw=row.querySelector('.swp');sw.style.opacity=Math.min(1,Math.abs(dx)/80);sw.style.background=dx>0?'var(--gre)':'var(--ora)';sw.style.justifyContent=dx>0?'flex-start':'flex-end';sw.textContent=dx>0?'✓ Feita':'Amanhã →';sw.style.transform=`translateX(${-dx}px)`});
+ const fim=()=>{if(!row)return;const r=row,id=r.dataset.tk;row=null;r.style.transform='';const sw=r.querySelector('.swp');if(sw)sw.remove();if(!ativo)return;if(dx>100){try{navigator.vibrate?.(12)}catch(e){}conclui(id)}else if(dx<-100){try{navigator.vibrate?.(12)}catch(e){}const t=tk(id),ant={...t};delete ant._id;muda(id,{d:soma(t.d&&t.d>hoje()?t.d:hoje(),1)});desenha();toast('Passada para amanhã.',()=>{salva(id,'tarefa',ant);desenha()})}};
  document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',()=>{if(row){row.style.transform='';row.querySelector('.swp')?.remove();row=null}});
  document.addEventListener('click',e=>{if(ativo&&e.target.closest('.tk')){e.stopPropagation();e.preventDefault();ativo=false}},true)})();
-$('#veu').onclick=()=>{$('#nav').classList.remove('abre');$('#veu').classList.remove('on')};
+$('#veu').onclick=()=>{$('#nav').classList.remove('abre');$('#veu').classList.remove('on');if($('#veu').classList.contains('det')){fechaDet()}};
+document.addEventListener('focusin',e=>{if(innerWidth<=760&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='checkbox')document.body.classList.add('tecl')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))document.body.classList.remove('tecl')},50));
 
 // ===================== hábitos e listas (janelas)
 const MODAL={};
