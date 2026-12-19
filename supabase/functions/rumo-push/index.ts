@@ -29,7 +29,7 @@ const proxD = (d: string, rep: string): string => {
   else x.setUTCDate(x.getUTCDate() + 1);
   return iso(x);
 };
-const habVale = (h: any, dia: string) => { const f = h.freq || "dia", w = dt(dia).getUTCDay(); return f === "dia" || (f === "uteis" && w > 0 && w < 6) || (f.startsWith("semana:") && f.slice(7).split(",").map(Number).includes(w)); };
+const habVale = (h: any, dia: string) => { const f = h.freq || "dia", w = dt(dia).getUTCDay(); if (f.startsWith("cada:")) { const n = Math.max(1, +f.slice(5) || 1), i = h.ini || String(h.cr || "").slice(0, 10) || dia; return dia >= i && Math.round((dt(dia).getTime() - dt(i).getTime()) / 864e5) % n === 0; } return f === "dia" || (f === "uteis" && w > 0 && w < 6) || (f.startsWith("semana:") && f.slice(7).split(",").map(Number).includes(w)); };
 
 async function enviaUsuario(uid: string, payload: Record<string, unknown>, chaves: any) {
   const { data: subs } = await sb.from("rumo_push").select("endpoint, sub").eq("user_id", uid);

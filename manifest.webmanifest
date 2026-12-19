@@ -15,6 +15,7 @@
   "share_target": { "action": "./", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
   "shortcuts": [
     { "name": "Nova tarefa", "url": "./#nova" },
+    { "name": "Tarefa por voz", "url": "./#voz" },
     { "name": "Hoje", "url": "./#hoje" },
     { "name": "Caixa de entrada", "url": "./#entrada" },
     { "name": "Hábitos", "url": "./#habitos" }
