@@ -43,7 +43,9 @@ async function enviaPush(sub: any, payload: string, chaves: { pub: string; priv:
 }
 
 
-const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+// chave de serviço: a antiga (SERVICE_ROLE) ou a nova (SECRET_KEYS), conforme o projeto
+const CHAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (() => { try { const j = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); return j.default || Object.values(j)[0] as string; } catch { return ""; } })();
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 const resp = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const CONTATO = "https://pauloceq.github.io/rumo/";
