@@ -403,6 +403,7 @@ function addPorLink(q){const P=new URLSearchParams(q),t=(P.get('t')||'').trim();
  if(ja){const mud=Object.keys(p).some(k=>JSON.stringify(ja[k]??'')!==JSON.stringify(p[k]))||ja.t!==t;if(mud)muda(ja._id,{...p,t});return{id:ja._id,acao:mud?'atualizada':'já existia'}}
  const id=nova(t,{l:lid});const x=tk(id);muda(id,{...p,l:lid,ext,...(p.h&&!P.has('lemb')?{lemb:'0'}:{}),...(p.d?{}:{d:x.d})});return{id,acao:'criada'}}
 const rota=()=>{let h=decodeURIComponent(location.hash.slice(1))||LS.get('rota','hoje');
+ if(location.hash.startsWith('#tt=')){let o=null;try{o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))))}catch(e){}history.replaceState(null,'','#hoje');h='hoje';if(o){const n=(o.tarefas||[]).filter(t=>!t.parent&&!(t.st>0)).length;setTimeout(()=>{modal(`<h2>Trazer do TickTick</h2><p>Encontrei ${n} tarefa(s) abertas, ${(o.projetos||[]).length} lista(s) e ${(o.habitos||[]).length} hábito(s) na sua conta do TickTick. Tarefas que já vieram antes não duplicam.</p><div class="lin" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="modalFecha">Cancelar</button><button class="btn pri" data-act="ttOk">Trazer agora</button></div>`);MODAL.ttOk=b=>{const r=importaTTApi(o);b.closest('.modal').remove();window.__TTRES=r;toast(`Do TickTick: ${r.tarefas} tarefas, ${r.listas} listas novas, ${r.habitos} hábitos.`)}},300)}}
  if(h.startsWith('add?')){const r=addPorLink(location.hash.slice(5));const t=r&&tk(r.id);h=t&&t.l?'l/'+t.l:'entrada';history.replaceState(null,'','#'+h);document.title=r?`Rumo · ${r.acao}`:'Rumo';if(r)setTimeout(()=>toast(`Tarefa ${r.acao}: ${t.t}`),50)}if(h.startsWith('t/')){const id=h.slice(2);const t=tk(id);S.rota=t&&t.l?'l/'+t.l:'hoje';S.sel=id;history.replaceState(null,'','#'+S.rota)}else{if(S.rota!==h&&innerWidth<=760)S.sel=null;S.rota=h;LS.set('rota',h)}$('#nav').classList.remove('abre');$('#veu').classList.remove('on');desenha()};
 window.addEventListener('hashchange',rota);
 const fechaDet=()=>{S.sel=null;det();$$('.tk.sel').forEach(x=>x.classList.remove('sel'))};
@@ -526,6 +527,19 @@ function importaTT(txt,comFeitas){const R=csv(txt.replace(/^\uFEFF/,''));const h
   const tid='t'+uid();salva(tid,'tarefa',{t:g(r,'Title'),n,l,d,h,rep:ttRep(g(r,'Repeat')),pri,tags:g(r,'Tags').split(',').map(x=>x.trim()).filter(Boolean),sub,st:feita?1:0,fe:feita?(iso(ttData(g(r,'Completed Time'))||new Date())):'',cr:(ttData(g(r,'Created Time'))||new Date()).toISOString(),lemb:g(r,'Reminder')?ttLemb(g(r,'Reminder')):(h?'0':''),tt:id});nT++}
  for(const [par,fs] of Object.entries(filhos)){const t=tarefas().find(x=>x.tt===par);if(t)muda(t._id,{sub:[...(t.sub||[]),...fs]})}
  $('#ttres').innerHTML=`<p>✅ ${nT} tarefa(s) e ${nL} lista(s) nova(s).${nP?` ${nP} concluída(s) ficaram de fora.`:''}</p>`;nav();toast(`${nT} tarefas trazidas do TickTick.`)}
+// importação direta da conta do TickTick (dados lidos no próprio navegador, sem passar por servidor)
+function importaTTApi(o){const semEm=n=>String(n||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim(),emo=n=>(String(n||'').match(/^[\p{Extended_Pictographic}\uFE0F\u200D]+/u)||[''])[0];
+ const G=Object.fromEntries((o.grupos||[]).map(g=>[g.id,g.nome])),mapa={},ja=new Set(tarefas().map(t=>t.tt).filter(Boolean));let nL=0,nT=0,nH=0,nS=0;
+ for(const p of o.projetos||[]){if(p.fechado)continue;const nome=semEm(p.nome)||p.nome,pasta=G[p.grupo]||'',em=emo(p.nome);let l=listas().find(x=>norm(x.nome)===norm(nome));if(l){salva(l._id,'lista',{...l,emoji:em||l.emoji,pasta:pasta||l.pasta,tt:p.id});mapa[p.id]=l._id}else{const id='l'+uid();salva(id,'lista',{nome,emoji:em,pasta,ord:listas().length,tt:p.id});mapa[p.id]=id;nL++}}
+ const filhos={};
+ for(const t of o.tarefas||[]){if(t.parent){(filhos[t.parent]=filhos[t.parent]||[]).push({t:t.t,f:t.st>0});continue}if(ja.has(t.id)||t.st>0)continue;
+  const l=t.p===o.inbox?'':(mapa[t.p]||'');let d='',h='';const due=ttData(t.due||t.start||'');if(due){if(t.allDay){d=new Intl.DateTimeFormat('en-CA',{timeZone:t.tz||'America/Sao_Paulo'}).format(due)}else{d=iso(due);h=pad(due.getHours())+':'+pad(due.getMinutes())}}
+  const pr=+t.pri||0,rem=(t.rem||[])[0];const r=typeof rem==='string'?rem:rem?.trigger||'';
+  salva('t'+uid(),'tarefa',{t:t.t,n:t.c||'',l,d,h,rep:ttRep(t.rep||''),pri:pr>=5?3:pr>=3?2:pr>=1?1:0,tags:t.tags||[],sub:(t.items||[]).map(i=>({t:i.t,f:!!i.f})),st:0,cr:(ttData(t.cr||'')||new Date()).toISOString(),lemb:r?(t.allDay?'0':ttLemb(r)):(h?'0':''),tt:t.id});nT++}
+ for(const [par,fs] of Object.entries(filhos)){const t=tarefas().find(x=>x.tt===par);if(t){const ex=new Set((t.sub||[]).map(s=>s.t));const nv=fs.filter(f=>!ex.has(f.t));if(nv.length){muda(t._id,{sub:[...(t.sub||[]),...nv]});nS+=nv.length}}}
+ for(const h of o.habitos||[]){if(h.status&&h.status!==0)continue;const nome=semEm(h.nome)||h.nome;if(habitos().some(x=>norm(x.nome)===norm(nome)))continue;const by=(String(h.rep||'').match(/BYDAY=([\w,]+)/)||[])[1];const m={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};let freq='dia';if(by){const ds=by.split(',').map(x=>m[x.slice(-2)]).filter(x=>x!=null).sort();freq=ds.length===7?'dia':ds.join()==='1,2,3,4,5'?'uteis':'semana:'+ds.join(',')}
+  salva('h'+uid(),'habito',{nome,emoji:emo(h.nome)||'✅',freq,hora:(h.rem||[])[0]||'',log:[],ord:habitos().length,cr:new Date().toISOString(),tt:true});nH++}
+ desenha();return{listas:nL,tarefas:nT,subtarefas:nS,habitos:nH}}
 function exporta(){const b=new Blob([JSON.stringify({app:'rumo',ver:1,em:new Date().toISOString(),itens:[...S.it.values()]},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`rumo-${hoje()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function restaura(txt){try{const j=JSON.parse(txt);if(j.app!=='rumo')throw 0;if(!confirm(`Restaurar ${j.itens.length} itens desta cópia? Itens com o mesmo id serão substituídos.`))return;for(const x of j.itens)salva(x.id,x.k,x.data,x.apagado);desenha();toast('Cópia restaurada.')}catch(e){toast('Arquivo inválido.')}}
 
@@ -594,12 +608,12 @@ async function inicia(){tema();const c=getCfg();FN=c.url+'/functions/v1/rumo-pus
  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!S.user&&s){S.user=s.user;ungate();carrega()}if(ev==='SIGNED_OUT')S.user=null});
  if(!session){const ca=LS.get('cache',null);telaLogin();return}
  S.user=session.user;carrega()}
-async function carrega(){const ca=LS.get('cache',null);if(ca&&ca.uid===S.user.id){for(const x of ca.it)S.it.set(x.id,x);S.last=ca.last}let r;if(location.hash.startsWith('#add?')){r=await puxa();if(r==='sem-tabela')return telaSemTabela();semente()}rota();if(r===undefined)r=await puxa();if(r==='sem-tabela')return telaSemTabela();semente();desenha();envia();revisaAvisos();
+async function carrega(){const ca=LS.get('cache',null);if(ca&&ca.uid===S.user.id){for(const x of ca.it)S.it.set(x.id,x);S.last=ca.last}let r;if(/^#(add\?|tt=)/.test(location.hash)){r=await puxa();if(r==='sem-tabela')return telaSemTabela();semente()}rota();if(r===undefined)r=await puxa();if(r==='sem-tabela')return telaSemTabela();semente();desenha();envia();revisaAvisos();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>{}).catch(e=>console.warn(e));
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){puxa();envia()}});setInterval(()=>{if(document.visibilityState==='visible')puxa()},60000);
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='atualiza')puxa()});
  let dia=hoje();setInterval(()=>{if(hoje()!==dia){dia=hoje();desenha();revisaAvisos()}},60000)}
-window.RUMO={S,lerTx,nova,conclui,importaTT,proxD,quandoTk,quandoHab,tarefas,listas,habitos,desenha,salva};
+window.RUMO={importaTTApi,S,lerTx,nova,conclui,importaTT,proxD,quandoTk,quandoHab,tarefas,listas,habitos,desenha,salva};
 if(!window.RUMO_TESTE)inicia();
 </script>
 </body>
