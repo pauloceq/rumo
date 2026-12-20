@@ -55,4 +55,9 @@
  #toast{bottom:calc(86px + env(safe-area-inset-bottom));min-height:48px;padding:6px 8px 6px 14px;font-size:14px}
  #toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  body.compondo .corpo>.add:has(#qadd) [data-act=voz]{width:44px;height:44px;border-radius:12px;flex:none}
+ /* ciclo 3: barra opaca, folga no fim, texto secundário legível */
+ #tab{background:var(--card,var(--bg))!important}
+ .corpo{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+ .tk .meta{font-size:12.5px}
+ html::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(10px + env(safe-area-inset-bottom));background:var(--bg);z-index:19;pointer-events:none}
 }
