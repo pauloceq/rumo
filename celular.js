@@ -43,7 +43,7 @@
     const ad = q('#main .corpo > .add:has(#qadd)');
     if (ad && !ad.querySelector('#celEnv')) { ad.insertAdjacentHTML('beforeend', '<button type="button" id="celEnv" aria-label="Adicionar tarefa" disabled>↑</button>'); }
     if (S.rota === 'hoje' && !LSg('rumo-dica-gesto') && !corpo.querySelector('.cel-dica') && corpo.querySelector('.tk')) {
-      corpo.querySelector('.cel-hero')?.insertAdjacentHTML('afterend', '<div class="cel-dica" role="note"><span style="flex:1">Arraste uma tarefa para a direita para concluir, para a esquerda para passar para amanhã.</span><button type="button" data-cel="dica" aria-label="Fechar dica">×</button></div>');
+      corpo.querySelector('.cel-hero')?.insertAdjacentHTML('afterend', '<div class="cel-dica" role="note"><span style="flex:1">Deslize a tarefa: → conclui, ← amanhã</span><button type="button" data-cel="dica" aria-label="Fechar dica">×</button></div>');
     }
     if (document.body.classList.contains('compondo') && !q('#qadd')) fecha();
   }
