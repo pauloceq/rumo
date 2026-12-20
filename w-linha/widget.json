@@ -1,0 +1,31 @@
+{
+ "harness": "2.0",
+ "platform": "android",
+ "name": "Rumo Linha do Dia",
+ "prompt": "Widgets do Rumo para o celular, só para ver. Linha do tempo do dia: compromissos com horário numa linha, com as janelas livres",
+ "look": {
+  "level": 3,
+  "style": "Agenda",
+  "idea": "O que tem hoje, hora a hora",
+  "hero": "quantos horários faltam hoje, 28 negrito",
+  "archetype": "color-coded list",
+  "palette": "branco frio e azul do Rumo",
+  "type": "padrão; rótulo 15, herói 28, linhas 13"
+ },
+ "hosts": [
+  "pauloceq.github.io"
+ ],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "chat",
+   "origin": "inferred"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

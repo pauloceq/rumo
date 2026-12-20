@@ -1,0 +1,7 @@
+{"level": 3, "use": "personal", "core": "tarefas de hoje e atrasadas com horário e lista, hábitos do dia feitos ou não, contagem", "asked": "como os do TickTick; só ver, não editar", "theme": null, "manner": null, "play": false, "build": "digest",
+"ideas": [
+{"name": "Hoje em lista", "body": "list: cabeça com contagem, linhas de tarefa", "move": "colors", "holds": "barra colorida à esquerda marca atrasada, com hora, sem hora", "own": false, "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "emoji, título, hora ou lista à direita", "fit": 5, "calm": false},
+{"name": "Próxima e o resto", "body": "next: próxima tarefa com hora em destaque, depois lista", "move": "tag", "holds": "etiqueta de hora segura a próxima tarefa", "own": false, "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "título e hora", "fit": 4, "calm": false},
+{"name": "Dia em blocos", "body": "split: tarefas e hábitos lado a lado", "move": "split", "holds": "faixa de tarefas, faixa de hábitos com bolinhas", "own": false, "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "título curto", "fit": 3, "calm": false},
+{"name": "Só texto", "body": "contagem grande e linhas simples", "move": "level", "holds": "número de tarefas restantes", "own": false, "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "título", "fit": 3, "calm": true}
+]}

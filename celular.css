@@ -1,0 +1,56 @@
+/* Rumo no celular: camada própria, só em telas estreitas. O PC não muda. */
+@media (max-width:760px){
+ html{-webkit-tap-highlight-color:transparent}
+ body{overscroll-behavior-y:contain}
+ .topo{padding:calc(10px + env(safe-area-inset-top)) 16px 6px;flex-wrap:wrap;row-gap:8px}
+ .topo h1{font-size:27px;letter-spacing:-.02em;flex:1 1 55%}
+ .agora .grp span{display:none}
+ .grp.cel-vazio{display:none}
+ /* ordenar vira só um ícone */
+ #ordSel{width:40px;height:40px;padding:0;border-radius:12px;color:transparent;text-indent:-99px;background:var(--bg2,#f1f4f9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") center no-repeat;border:0;-webkit-appearance:none;appearance:none}
+ #ordSel option{color:var(--tx);text-indent:0}
+
+ /* resumo do dia */
+ .cel-hero{display:flex;gap:14px;align-items:center;margin:4px 0 12px;padding:14px 16px;border-radius:20px;background:var(--ac2);color:var(--tx)}
+ .cel-anel{--p:0;flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),color-mix(in srgb,var(--ac) 16%,transparent) 0)}
+ .cel-anel b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ac2);font-size:15px;font-variant-numeric:tabular-nums}
+ .cel-hi{min-width:0;flex:1}
+ .cel-d{font-weight:650;font-size:16px}
+ .cel-n{font-size:14px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+ .cel-n b{color:var(--tx);font-weight:600}
+ .cel-ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+ .cel-ch a{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--bg);color:var(--tx2);text-decoration:none;font-weight:500}
+ .cel-ch a.r{color:var(--red);font-weight:600}
+ .cel-ch a.ok{color:var(--gre)}
+ .cel-dup{display:none!important}
+ .agora{border-radius:16px}
+
+ /* a caixa de adicionar vira uma folha única que sobe com o teclado */
+ .corpo>.add:has(#qadd),.corpo>#qchips{display:none}
+ #celFolha{display:none}
+ body.compondo #celFolha{display:block;position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--card,var(--bg));border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(15,23,42,.22);height:calc(124px + env(safe-area-inset-bottom))}
+ body.compondo #celFolha::before{content:'';position:absolute;left:50%;top:7px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--bg3)}
+ body.compondo .corpo>.add:has(#qadd){display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:62;margin:0;border-radius:14px;background:var(--bg2);border:0;min-height:52px;padding-right:4px}
+ body.compondo .corpo>.add:has(#qadd) input{font-size:16px}
+ #celEnv{display:none}
+ body.compondo #celEnv{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ac);color:#fff;font-size:20px;flex:none;border:0}
+ body.compondo #celEnv:disabled{background:var(--bg3);color:var(--tx3)}
+ body.compondo .corpo>#qchips{display:flex;position:fixed;left:12px;right:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:62;flex-wrap:wrap;gap:6px}
+ #celAt{display:none}
+ body.compondo #celAt{display:flex;position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:62;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 12px;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ #celAt::-webkit-scrollbar{display:none}
+ #celAt button{flex:none;height:40px;padding:0 14px;border-radius:12px;background:var(--card,var(--bg));border:1px solid var(--ln);font-size:14px;font-weight:500;color:var(--tx);scroll-snap-align:start}
+ body.compondo::after{content:'';position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:60}
+ body.compondo #tab,body.compondo #toast{display:none!important}
+ /* dica dos gestos dentro da lista, com X */
+ .cel-dica{display:flex;gap:10px;align-items:center;margin:0 0 10px;padding:10px 6px 10px 14px;border-radius:14px;background:var(--bg2);font-size:13.5px;color:var(--tx2)}
+ .cel-dica button{flex:none;width:36px;height:36px;border-radius:10px;font-size:18px;color:var(--tx2)}
+ /* um só caminho para o menu: a aba Menu de baixo */
+ .topo .so-m[data-act="menu"]{display:none}
+ .cel-hero .cel-ch a{min-height:32px;display:inline-flex;align-items:center}
+ /* puxar para atualizar */
+ #celPull{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));z-index:70;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card,var(--bg));box-shadow:0 4px 14px rgba(15,23,42,.18);display:grid;place-items:center;transform:translateY(-60px);transition:transform .15s;font-size:18px;color:var(--ac)}
+ #celPull.gira{animation:celGira .8s linear infinite}
+ @keyframes celGira{to{rotate:360deg}}
+ #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+}

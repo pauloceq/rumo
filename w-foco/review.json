@@ -1,0 +1,74 @@
+{
+ "small": {
+  "code": "YZD",
+  "sees": "Foco, Sem foco, 1 concluída, Minutos de foco and 7 dots with the last one blue",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "wide": {
+  "code": "DHM",
+  "sees": "Left Foco, Sem foco, 1 concluída; right Minutos de foco dots and Concluídas with a tall blue bar on the last day",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "tall": {
+  "code": "ZYP",
+  "sees": "Foco, Sem foco, 1 concluída, two strips of 7 dots, the Concluídas strip with one tall blue bar",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "large": {
+  "code": "QSS",
+  "sees": "Foco · 7 dias, Sem foco, 1 concluída, two strips Sun to Sat, Sat lit, one tall bar for 1 concluída",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "small-least": {
+  "code": "BHH",
+  "sees": "Foco, Sem foco and a row of 7 small dots with letters",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "wide-least": {
+  "code": "VTD",
+  "sees": "Foco, Sem foco on two lines and 7 dots with letters at the right",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "wide-flat": {
+  "code": "AVN",
+  "sees": "Foco, Sem foco at left and 7 dots with letters at right",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "tall-least": {
+  "code": "HRA",
+  "sees": "Foco, Sem foco, 1 concluída, Minutos de foco and tiny dots",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "large-least": {
+  "code": "XFX",
+  "sees": "Foco · 7 dias, Sem foco, 1 concluída and one strip of dots",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "large-high": {
+  "code": "YCZ",
+  "sees": "Two strips and a Por dia list Sun to Sat with 0 min and 0 or 1 checks",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "small-dark": {
+  "code": "ZKL",
+  "sees": "Dark ground, Sem foco, 1 concluída and 7 dark dots, last blue",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ },
+ "large-dark": {
+  "code": "DJC",
+  "sees": "Dark ground, two strips, last day lit, tall light blue bar for 1 concluída",
+  "worst": "empty band above the dots, since no focus yet",
+  "fault": "none"
+ }
+}

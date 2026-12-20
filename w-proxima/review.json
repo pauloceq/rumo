@@ -1,0 +1,14 @@
+{
+"small": {"code": "TPC", "sees": "Próxima over a blue box with 09:00 and em 1:07:42, then Receber o pintor no Eldorado in three bold lines", "worst": "the title takes three lines and fills the foot", "fault": "none"},
+"wide": {"code": "EVH", "sees": "Left: Próxima tarefa, blue box 09:00 em 1:07:41 and the title; right: 09:30 Comer 1 fruta and 10:00 Levar as doações na igreja", "worst": "a wide gap between the two rows on the right", "fault": "none"},
+"tall": {"code": "XME", "sees": "Próxima, blue box 09:00 em 1:07:41, title in three lines, then 09:30, 10:00 and 17:30 with their titles", "worst": "rows on the list are spaced a little unevenly", "fault": "none"},
+"large": {"code": "RUA", "sees": "Próxima tarefa, full width blue box 09:00 em 1:07:41, title, and four rows 09:30 10:00 17:30 21:30 with titles", "worst": "the box is wide while its text sits at the left", "fault": "none"},
+"small-least": {"code": "LNV", "sees": "Próxima and the blue box 09:00 em 1:07:41, no title in this smallest cell", "worst": "the task name is missing here and the lower third is blank", "fault": "none"},
+"wide-least": {"code": "STX", "sees": "Próxima tarefa, the title in two lines and the blue box 09:00 em 1:07:41", "worst": "right half of the widget is empty", "fault": "none"},
+"wide-flat": {"code": "VMK", "sees": "Próxima tarefa and the blue box 09:00 em 1:07:41 at the left", "worst": "no task name in this low cell", "fault": "none"},
+"tall-least": {"code": "AEL", "sees": "Próxima, blue box 09:00 em 1:07:41, Depois, 09:30 and hábito", "worst": "only one later item, lower part blank", "fault": "none"},
+"large-least": {"code": "SDG", "sees": "Próxima tarefa, blue box, title in two lines and 09:30 Comer 1 fruta", "worst": "empty band at the foot under the single row", "fault": "none"},
+"large-high": {"code": "DEZ", "sees": "Blue box 09:00, title, rows 09:30 10:00 17:30 21:30 and sem horário Confraternização da Fisk", "worst": "large gaps between the list rows", "fault": "none"},
+"small-dark": {"code": "TMK", "sees": "Dark ground, light blue box with dark 09:00 and em 1:07:42, white title in three lines", "worst": "title crowds the bottom edge a bit", "fault": "none"},
+"large-dark": {"code": "WWA", "sees": "Dark ground, light blue box 09:00 em 1:07:41, white title and four rows with times", "worst": "the light box is bright against the dark ground", "fault": "none"}
+}

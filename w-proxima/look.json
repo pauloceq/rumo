@@ -1,0 +1,5 @@
+{"level": 3, "use": "personal", "core": "a próxima tarefa do dia, seu horário e quanto falta, e as seguintes", "asked": "como os do TickTick; só ver", "theme": null, "manner": null, "play": false, "build": "digest",
+"ideas": [{"name": "Próxima em destaque", "body": "next: título grande, hora e contagem regressiva, depois as seguintes", "move": "tag", "holds": "etiqueta com a hora da próxima", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "hora e título", "fit": 5, "calm": false},
+{"name": "Relógio de espera", "body": "count: tempo que falta grande", "move": "digits", "holds": "dígitos do tempo restante", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "título", "fit": 4, "calm": false},
+{"name": "Fila do dia", "body": "list: próxima acesa e as outras abaixo", "move": "colors", "holds": "a próxima em azul", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "hora e título", "fit": 3, "calm": false},
+{"name": "Só texto", "body": "título e hora", "move": "split", "holds": "texto", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "título", "fit": 3, "calm": true}]}

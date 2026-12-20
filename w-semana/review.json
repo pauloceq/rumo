@@ -1,0 +1,14 @@
+{
+"small": {"code": "PYH", "sees": "Semana, 19 tarefas, Mais cheio: Mon (6), and one row Hoje with a blue bar and 3", "worst": "big gap between the head and the single row", "fault": "none"},
+"wide": {"code": "HYF", "sees": "Left Semana, 19 tarefas, Mais cheio: Mon (6); right rows Hoje 3, Sun 1, Mon 6 (dark bar), Tue 2, Wed 2 with bars", "worst": "Thu and Fri need a scroll", "fault": "none"},
+"tall": {"code": "YYY", "sees": "Semana, 19 tarefas, Mais cheio, then seven rows Hoje 3 to Fri 0 with bars sized to the counts", "worst": "Fri bar is a thin sliver for 0", "fault": "none"},
+"large": {"code": "FSK", "sees": "Próximos 7 dias, 19 tarefas, a strip of 7 columns 3 1 6 2 2 5 0, then Hoje with three tasks and 20 Sun", "worst": "the untimed task row has no time and looks indented", "fault": "none"},
+"small-least": {"code": "CMJ", "sees": "Semana, 19 tarefas, Mais cheio: Mon (6) on two lines and Hoje with a dot and 3", "worst": "the bar for today is only a dot here", "fault": "none"},
+"wide-least": {"code": "BES", "sees": "Semana, 19 tarefas on two lines, Mais cheio; right rows Hoje 3, Sun 1, Mon 6, Tue 2", "worst": "bars are very short in the narrow column", "fault": "none"},
+"wide-flat": {"code": "FVR", "sees": "Semana, 19 tarefas on two lines; right Hoje 3 and Sun 1 with bars", "worst": "only two days fit before scrolling", "fault": "none"},
+"tall-least": {"code": "PAE", "sees": "Semana, 19 tarefas, Mais cheio: Mon (6), rows Hoje 3, Sun 1, Mon 6, Tue 2", "worst": "bars are tiny in the narrow cell", "fault": "none"},
+"large-least": {"code": "FVN", "sees": "Próximos 7 dias, 19 tarefas, Mais cheio, rows Hoje 3, Sun 1, Mon 6, Tue 2 with bars", "worst": "no task names in this small large cell", "fault": "none"},
+"large-high": {"code": "TDW", "sees": "Strip of 7 columns, then Hoje tasks, 20 Sun with Comprar Cápsula, 21 Mon with two tasks", "worst": "list continues below the edge", "fault": "none"},
+"small-dark": {"code": "JKC", "sees": "Dark ground, 19 tarefas white, Mais cheio, Hoje row with light blue bar and 3", "worst": "big gap above the row", "fault": "none"},
+"large-dark": {"code": "EAR", "sees": "Dark ground, 19 tarefas, strip with today lit blue, Hoje tasks and 20 Sun", "worst": "grey bars are dim on the dark ground", "fault": "none"}
+}

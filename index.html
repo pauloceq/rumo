@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Rumo</title>
 <meta name="theme-color" content="#4772fa">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,6 +220,7 @@ body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif,"A
 #toast{width:max-content;max-width:min(92vw,460px)}#toast span{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="celular.css?v=1">
 </head>
 <body>
 <div id="app">
@@ -764,5 +765,6 @@ const paraWidget=()=>{const H=hoje(),ab=tarefas().filter(t=>t&&!t.st&&t.d),hr=t=
 window.RUMO={paraWidget,comEmo,emoHab,importaTTApi,S,lerTx,nova,conclui,importaTT,proxD,quandoTk,quandoHab,tarefas,listas,habitos,desenha,salva};
 if(!window.RUMO_TESTE)inicia();
 </script>
+<script src="celular.js?v=1"></script>
 </body>
 </html>

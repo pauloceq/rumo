@@ -1,0 +1,74 @@
+{
+ "small": {
+  "code": "XUL",
+  "sees": "Hoje, 5 horários, Livre até 09:00, then 09:00 blue dot and Receber o pintor no Eldorado",
+  "worst": "empty band under the single row",
+  "fault": "none"
+ },
+ "wide": {
+  "code": "XNC",
+  "sees": "Left Hoje, 5 horários, Livre até 09:00; right 07:00 hollow dot Tomar Creatina, 09:00 blue Receber o pintor, 09:30 Comer 1 fruta",
+  "worst": "the past row at 07:00 takes the first place",
+  "fault": "none"
+ },
+ "tall": {
+  "code": "TKM",
+  "sees": "Hoje, 5 horários, Livre até 09:00, rows 07:00 Tomar Creatina (hollow), 09:00 Receber o pintor (blue), 09:30 Comer 1 fruta",
+  "worst": "gaps between rows are wide",
+  "fault": "none"
+ },
+ "large": {
+  "code": "SSG",
+  "sees": "Linha do dia, 5 horários, Livre até 09:00 and six rows from 07:00 to 21:30 with dots",
+  "worst": "the hollow dot of the past row is pale",
+  "fault": "none"
+ },
+ "small-least": {
+  "code": "AQN",
+  "sees": "Hoje, 5 horários and 09:00 in blue, nothing below",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ },
+ "wide-least": {
+  "code": "CRV",
+  "sees": "Linha do dia, 5 horários and the times 09:00 09:30 10:00 17:30",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ },
+ "wide-flat": {
+  "code": "YYU",
+  "sees": "Linha do dia, 5 horários and the times 09:00 09:30 10:00 17:30 in one line",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ },
+ "tall-least": {
+  "code": "MHW",
+  "sees": "Hoje, 5 horários, 09:00, then 07:00 hábito hollow and 09:00 tarefa blue",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ },
+ "large-least": {
+  "code": "GGD",
+  "sees": "Linha do dia, 5 horários, Livre até 09:00, rows 07:00, 09:00 and 09:30",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ },
+ "large-high": {
+  "code": "LRF",
+  "sees": "Head and six rows 07:00 to 21:30 spread down the height",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ },
+ "small-dark": {
+  "code": "ZGV",
+  "sees": "Dark ground, 5 horários, Livre até 09:00, 09:00 blue with Receber o pintor",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ },
+ "large-dark": {
+  "code": "MPJ",
+  "sees": "Dark ground, head and six rows with dots, 09:00 lit blue",
+  "worst": "no task names in the narrowest cells, blank room below",
+  "fault": "none"
+ }
+}

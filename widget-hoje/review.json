@@ -1,0 +1,18 @@
+{
+"small": {"code": "VDS", "sees": "Hoje over 3 tarefas bold, then one row with a blue bar: Receber o pintor no Eldorado and 09:00 under it", "worst": "the lower third is empty under the single row", "fault": "none"},
+"wide": {"code": "ZBT", "sees": "Header Hoje · 19 Sat · 3 tarefas, three task rows with bars (two blue with 09:00 and 10:00, one grey), then Hábitos · 6", "worst": "the heading Hábitos · 6 sits at the foot with its rows below the fold", "fault": "none"},
+"tall": {"code": "TXK", "sees": "Hoje, 3 tarefas, three task rows with title over time, Hábitos · 6 heading and Tomar Creatina 07:00", "worst": "gaps between rows are uneven, wider after the first row", "fault": "none"},
+"large": {"code": "DJC", "sees": "Hoje · 19 Sat, 3 tarefas at 28, three tasks with times, Hábitos · 6 with two habits, and a 7-day strip with counts 3 1 6 2 2 5 0", "worst": "row spacing is a little uneven among the three task rows", "fault": "none"},
+"small-later": {"code": "LFM", "sees": "Há 2 dias over 3 tarefas and the first task row with 09:00", "worst": "empty space under the single row", "fault": "none"},
+"wide-later": {"code": "ZQN", "sees": "Atualizado há 2 dias · 3 tarefas header, three task rows, Hábitos · 6 heading", "worst": "long header line in bold dominates the widget", "fault": "none"},
+"tall-later": {"code": "PZV", "sees": "Há 2 dias, 3 tarefas, three task rows with times, Hábitos · 6 and Tomar Creatina 07:00", "worst": "uneven gaps between the stacked rows", "fault": "none"},
+"large-later": {"code": "PQJ", "sees": "Atualizado há 2 dias, 3 tarefas, three tasks, two habits and the 7-day strip with 3 1 6 2 2 5 0", "worst": "the age line is small and soft, easy to miss", "fault": "none"},
+"small-least": {"code": "BEM", "sees": "Hoje, 3 tarefas, Próxima 09:00 and 6 hábitos in soft text, no task titles", "worst": "lower half of the widget is blank", "fault": "none"},
+"wide-least": {"code": "XAG", "sees": "Hoje · 19 Sat · 3 tarefas header and one row Receber o pintor no Eldorado with 09:00 under it", "worst": "only one row shows, with empty room below it", "fault": "none"},
+"wide-flat": {"code": "VLY", "sees": "3 tarefas bold at left and Receber o pintor no Eldorado · 09:00 on two lines at right", "worst": "the day is not named in this flat cell", "fault": "none"},
+"tall-least": {"code": "HFZ", "sees": "Hoje, 3 tarefas, Próxima 09:00 and 6 hábitos at the top of a narrow cell", "worst": "most of the height below is empty", "fault": "none"},
+"large-least": {"code": "CNH", "sees": "Hoje · 19 Sat, 3 tarefas at 28 and three task rows, titles bold with times under them", "worst": "no habits visible without scrolling", "fault": "none"},
+"large-high": {"code": "PGP", "sees": "Header, three tasks, Hábitos · 6 with five habits and times, and the 7-day strip at the foot with 3 1 6 2 2 5 0", "worst": "large gaps under Praticar Atividade Física and Escovar dentes rows", "fault": "none"},
+"small-dark": {"code": "CVT", "sees": "Dark ground with Hoje, 3 tarefas in white and one row with a light blue bar and 09:00", "worst": "empty lower third", "fault": "none"},
+"large-dark": {"code": "THC", "sees": "Dark ground, 3 tarefas in white, three tasks with blue and grey bars, two habits and the strip 3 1 6 2 2 5 0", "worst": "grey bars of untimed rows are faint in the dark", "fault": "none"}
+}

@@ -1,0 +1,5 @@
+{"level": 3, "use": "personal", "core": "consistência dos hábitos nas últimas semanas e a sequência de cada um", "asked": "mapa de calor de hábitos; só ver", "theme": null, "manner": null, "play": false, "build": "digest",
+"ideas": [{"name": "Grade de hábitos", "body": "dots: grade de dias por hábito, sequência ao lado", "move": "dots", "holds": "cada ponto um dia, cheio se feito", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "nome, sequência e linha de pontos", "fit": 5, "calm": false},
+{"name": "Sequências", "body": "count: maior sequência grande", "move": "digits", "holds": "dias seguidos", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "nome e dias", "fit": 4, "calm": false},
+{"name": "Semana", "body": "keys: 7 dias por hábito", "move": "keys", "holds": "dias da semana", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "nome", "fit": 3, "calm": false},
+{"name": "Só texto", "body": "lista simples", "move": "split", "holds": "texto", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "nome", "fit": 3, "calm": true}]}

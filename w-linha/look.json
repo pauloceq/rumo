@@ -1,0 +1,5 @@
+{"level": 3, "use": "personal", "core": "compromissos e hábitos com horário de hoje numa linha do tempo, com a hora atual e as janelas livres", "asked": "linha do tempo do dia; só ver", "theme": null, "manner": null, "play": false, "build": "digest",
+"ideas": [{"name": "Linha do dia", "body": "next: linha vertical de horas com blocos e marcador de agora", "move": "lane", "holds": "posição na linha é a hora", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "hora e título", "fit": 5, "calm": false},
+{"name": "Agenda", "body": "list: horários e títulos", "move": "colors", "holds": "passado esmaecido, próximo aceso", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "hora e título", "fit": 4, "calm": false},
+{"name": "Blocos", "body": "keys: blocos de hora", "move": "tiles", "holds": "hora ocupada", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "hora", "fit": 3, "calm": false},
+{"name": "Só texto", "body": "lista simples", "move": "split", "holds": "texto", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "hora", "fit": 3, "calm": true}]}

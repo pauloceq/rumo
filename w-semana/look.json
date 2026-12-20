@@ -1,0 +1,5 @@
+{"level": 3, "use": "personal", "core": "os 7 dias com a carga de tarefas de cada um e os compromissos principais", "asked": "mapa da semana; só ver", "theme": null, "manner": null, "play": false, "build": "digest",
+"ideas": [{"name": "Colunas da semana", "body": "split: 7 colunas, barra de carga e títulos de cada dia", "move": "bars", "holds": "altura da barra é a quantidade de tarefas", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "hora e título por dia", "fit": 5, "calm": false},
+{"name": "Dias em lista", "body": "list: dia, contagem e compromissos", "move": "colors", "holds": "dia cheio em destaque", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "dia e títulos", "fit": 4, "calm": false},
+{"name": "Pontos da semana", "body": "dots: um ponto por tarefa", "move": "dots", "holds": "pontos por dia", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "dia", "fit": 3, "calm": false},
+{"name": "Só texto", "body": "lista simples", "move": "split", "holds": "texto", "ground": "#F8FAFC #3B66F5 #E8EEFF #0F1117 #6B8EFE", "rows": "dia", "fit": 3, "calm": true}]}

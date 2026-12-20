@@ -1,0 +1,14 @@
+{
+"small": {"code": "SGA", "sees": "Hábitos, Começa hoje bold, one row Molhar as plantas with 7 grey squares (last outlined) and 0 d", "worst": "only one habit before the list scrolls, lower half blank", "fault": "none"},
+"wide": {"code": "REP", "sees": "Left Hábitos, Começa hoje, 7 hábitos; right two habits each with 7 squares and 0 d", "worst": "large gap between the two habit rows", "fault": "none"},
+"tall": {"code": "AQH", "sees": "Hábitos, Começa hoje, 7 hábitos, three habits each with 7 small squares and 0 d", "worst": "rows spaced far apart", "fault": "none"},
+"large": {"code": "YLV", "sees": "Head with Começa hoje and 7 hábitos, then 7 habit rows each with 7 squares and 0 d at the right", "worst": "Escovar dentes antes de dormir wraps to two lines", "fault": "none"},
+"small-least": {"code": "AUD", "sees": "Hábitos, Começa hoje in two lines and a 7 by 3 grid of grey squares with the last outlined", "worst": "no habit names in this smallest cell", "fault": "none"},
+"wide-least": {"code": "WQE", "sees": "Hábitos, Começa hoje, 7 hábitos and a 7 by 3 grid of squares", "worst": "right half of the widget is empty", "fault": "none"},
+"wide-flat": {"code": "WGR", "sees": "Hábitos and Começa hoje at left, a 7 by 2 grid of squares at right", "worst": "no habit names in the flat cell", "fault": "none"},
+"tall-least": {"code": "UCV", "sees": "Hábitos, Começa hoje in two lines, 7 hábitos, Molhar as plantas with 7 tiny squares and 0 d", "worst": "squares are tiny in this narrow cell", "fault": "none"},
+"large-least": {"code": "GCR", "sees": "Hábitos, Começa hoje, 7 hábitos, two habit rows with squares and 0 d", "worst": "only two rows before scrolling", "fault": "none"},
+"large-high": {"code": "YKL", "sees": "Head and seven habits with squares and 0 d spread down the full height", "worst": "very wide gaps between rows", "fault": "none"},
+"small-dark": {"code": "SDK", "sees": "Dark ground, Começa hoje in white, Molhar as plantas with dark squares and 0 d", "worst": "lower half empty", "fault": "none"},
+"large-dark": {"code": "SSX", "sees": "Dark ground, head and seven habit rows with dark squares and 0 d", "worst": "squares are faint against the dark ground", "fault": "none"}
+}
