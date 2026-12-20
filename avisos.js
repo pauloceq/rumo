@@ -71,14 +71,28 @@
       const ns = await r.getNotifications();
       const H = hoje();
       for (const n of ns) {
-        const t = n.tag || '', x = S.it.get(t.slice(2));
+        const t = n.tag || '', x = S.it.get(t.slice(2).split('@')[0]);
         if (t.startsWith('t-') && (!x || x.apagado || x.data.st || (x.data.d && x.data.d > H))) n.close();
         if (t.startsWith('h-') && (!x || x.apagado || (x.data.log || []).includes(H))) n.close();
       }
     } catch (_) {}
   }
+  // uma vez só: tarefas que vieram com "na hora" automático passam a usar o padrão (avisar antes e na hora)
+  let migrou = false;
+  function migra() {
+    try {
+      if (migrou || !S.user || !tarefas().length) return;
+      migrou = true;
+      const c = cfg();
+      if (c.migLemb) return;
+      let n = 0;
+      for (const t of tarefas()) if (t && !t.st && t.lemb === '0') { muda(t._id, { lemb: '' }); n++; }
+      salva('cfg', 'cfg', { ...c, migLemb: 1 });
+      if (n) setTimeout(() => { try { revisaAvisos(); } catch (_) {} }, 500);
+    } catch (e) { console.warn('migra', e); }
+  }
   const orig = window.desenha;
-  if (typeof orig === 'function') window.desenha = function () { const r = orig.apply(this, arguments); setTimeout(limpa, 0); return r; };
+  if (typeof orig === 'function') window.desenha = function () { const r = orig.apply(this, arguments); setTimeout(limpa, 0); setTimeout(migra, 1500); return r; };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) limpa(); });
   // a notificação concluiu algo: atualiza a tela
   navigator.serviceWorker?.addEventListener('message', async e => { if (e.data === 'atualiza') { try { await puxa(); desenha(); } catch (_) {} } });

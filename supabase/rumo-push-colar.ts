@@ -98,7 +98,7 @@ async function roda() {
     // como no TickTick: só avisa o que ainda está aberto
     let it: any = null;
     if (a.id.startsWith("t-") || a.id.startsWith("h-")) {
-      const { data } = await sb.from("rumo_itens").select("data, apagado").eq("user_id", a.user_id).eq("id", a.id.slice(2)).maybeSingle();
+      const { data } = await sb.from("rumo_itens").select("data, apagado").eq("user_id", a.user_id).eq("id", a.id.slice(2).split("@")[0]).maybeSingle();
       it = data;
       const fim = !it || it.apagado || (a.id.startsWith("t-") ? !!it.data.st : (it.data.log || []).includes(p.dia) || !!it.data.arq);
       if (fim) { await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id); continue; }
@@ -106,7 +106,7 @@ async function roda() {
     // lembrete insistente: volta a avisar a cada N minutos, por até 2 horas
     const ins = +cfg.insistir || 0, ini = a.url && /[?&]ini=(\d+)/.exec(a.url)?.[1];
     const comeco = ini ? +ini : agora.getTime();
-    if (ins > 0 && a.id.startsWith("t-") && agora.getTime() - comeco < 2 * 36e5) {
+    if (ins > 0 && a.id.startsWith("t-") && !a.id.includes("@") && agora.getTime() - comeco < 2 * 36e5) {
       const url = (a.url || "./").replace(/[?&]ini=\d+/, "");
       await sb.from("rumo_avisos").update({ quando: new Date(agora.getTime() + ins * 6e4).toISOString(), url: url + (url.includes("?") ? "&" : "?") + "ini=" + comeco }).eq("user_id", a.user_id).eq("id", a.id);
     } else {
@@ -158,12 +158,12 @@ async function acao(b: any) {
     await sb.from("rumo_avisos").update({ quando: new Date(Date.now() + min * 6e4).toISOString(), enviado: false, url: (a.url || "./").replace(/[?&]ini=\d+/, "") }).eq("user_id", a.user_id).eq("id", a.id);
     return resp({ ok: true });
   }
-  const iid = a.id.slice(2);
+  const iid = a.id.slice(2).split("@")[0];
   const { data: it } = await sb.from("rumo_itens").select("*").eq("user_id", a.user_id).eq("id", iid).maybeSingle();
   if (!it) return resp({ erro: "tarefa não encontrada" }, 404);
   const d = { ...it.data }, cfg: any = (await sb.from("rumo_vapid").select("cfg").eq("user_id", a.user_id).maybeSingle()).data?.cfg || {};
   const hoje = partes(cfg.tz || "America/Sao_Paulo").dia;
-  await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id);
+  await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).or(`id.eq.${a.id.split("@")[0]},id.like.${a.id.split("@")[0]}@*`);
   if (a.id.startsWith("h-")) {
     d.log = [...new Set([...(d.log || []), hoje])].slice(-800);
   } else if (d.rep && d.d) {
