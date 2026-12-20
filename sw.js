@@ -1,7 +1,7 @@
 // Rumo: abre rápido (guarda a casca do app) e mostra os avisos que o servidor manda.
-const V = 'rumo-v4';
+const V = 'rumo-v6';
 const FN = 'https://oggbfkdmbuwadoafnncd.supabase.co/functions/v1/rumo-push';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=3'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=4', './badge-96.png', './avisos.js?v=1'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
@@ -13,24 +13,39 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(x => { const c = x.clone(); caches.open(V).then(k => k.put(e.request, c)); return x; })));
   }
 });
+// Avisos no estilo do TickTick: título é a tarefa, ficam até você agir, botões Concluir e Adiar.
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Rumo', body: e.data && e.data.text() }; }
-  const op = { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, renotify: true, data: { url: d.url || './', id: d.id, token: d.token }, vibrate: [200, 100, 200] };
-  if (d.acoes) op.actions = [{ action: 'feito', title: '✓ Feito' }, { action: 'adiar', title: '⏰ Adiar 30 min' }];
+  const op = {
+    body: d.body || '', icon: 'icon-192.png', badge: 'badge-96.png', tag: d.tag || undefined, renotify: true,
+    requireInteraction: !!d.fixo, timestamp: d.ts || Date.now(), vibrate: [250, 120, 250],
+    data: { url: d.url || './', id: d.id, token: d.token, tipo: d.tipo },
+  };
+  if (d.acoes) op.actions = [{ action: 'feito', title: '✓ Concluir' }, { action: 'adiar', title: '⏰ Adiar' }];
   e.waitUntil(self.registration.showNotification(d.title || 'Rumo', op));
+});
+const abre = alvo => self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+  for (const c of cs) if (c.url.startsWith(self.registration.scope)) { c.navigate(alvo).catch(() => {}); return c.focus(); }
+  return self.clients.openWindow(alvo);
 });
 self.addEventListener('notificationclick', e => {
   const n = e.notification, d = n.data || {};
   n.close();
-  if (e.action === 'feito' || e.action === 'adiar') {
-    e.waitUntil(fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: e.action, id: d.id, token: d.token }) })
-      .then(() => self.clients.matchAll({ type: 'window' })).then(cs => cs.forEach(c => c.postMessage('atualiza'))).catch(() => {}));
+  if (e.action === 'feito') {
+    e.waitUntil(fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'feito', id: d.id, token: d.token }) })
+      .then(r => { if (!r.ok) throw 0; return self.clients.matchAll({ type: 'window' }); })
+      .then(cs => cs.forEach(c => c.postMessage('atualiza')))
+      .catch(() => self.registration.showNotification('Não deu para concluir', { body: 'Sem internet agora. Toque para abrir o Rumo.', badge: 'badge-96.png', icon: 'icon-192.png', tag: d.tag, data: { url: d.url } })));
     return;
   }
-  const alvo = new URL(d.url || './', self.registration.scope).href;
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if (c.url.startsWith(self.registration.scope)) { c.navigate(alvo).catch(() => {}); return c.focus(); }
-    return self.clients.openWindow(alvo);
-  }));
+  if (e.action === 'adiar') {
+    // igual ao TickTick: abre a escolha de quanto adiar
+    const u = new URL('./', self.registration.scope);
+    u.searchParams.set('adiar', d.id || ''); u.searchParams.set('k', d.token || ''); u.searchParams.set('n', n.title || '');
+    u.hash = 'hoje';
+    e.waitUntil(abre(u.href));
+    return;
+  }
+  e.waitUntil(abre(new URL(d.url || './', self.registration.scope).href));
 });

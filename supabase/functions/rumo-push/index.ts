@@ -53,10 +53,31 @@ async function roda() {
   const { data: av } = await sb.from("rumo_avisos").select("*").eq("enviado", false).lte("quando", agora.toISOString()).gte("quando", new Date(agora.getTime() - 864e5).toISOString()).limit(200);
   let n = 0;
   for (const a of av || []) {
-    await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id);
     const c: any = porUser.get(a.user_id);
+    const cfg = c?.cfg || {}, tz = cfg.tz || "America/Sao_Paulo", p = partes(tz, agora);
+    // como no TickTick: só avisa o que ainda está aberto
+    let it: any = null;
+    if (a.id.startsWith("t-") || a.id.startsWith("h-")) {
+      const { data } = await sb.from("rumo_itens").select("data, apagado").eq("user_id", a.user_id).eq("id", a.id.slice(2)).maybeSingle();
+      it = data;
+      const fim = !it || it.apagado || (a.id.startsWith("t-") ? !!it.data.st : (it.data.log || []).includes(p.dia) || !!it.data.arq);
+      if (fim) { await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id); continue; }
+    }
+    // lembrete insistente: volta a avisar a cada N minutos, por até 2 horas
+    const ins = +cfg.insistir || 0, ini = a.url && /[?&]ini=(\d+)/.exec(a.url)?.[1];
+    const comeco = ini ? +ini : agora.getTime();
+    if (ins > 0 && a.id.startsWith("t-") && agora.getTime() - comeco < 2 * 36e5) {
+      const url = (a.url || "./").replace(/[?&]ini=\d+/, "");
+      await sb.from("rumo_avisos").update({ quando: new Date(agora.getTime() + ins * 6e4).toISOString(), url: url + (url.includes("?") ? "&" : "?") + "ini=" + comeco }).eq("user_id", a.user_id).eq("id", a.id);
+    } else {
+      await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id);
+    }
     if (!c) continue;
-    n += await enviaUsuario(a.user_id, { title: a.titulo, body: a.corpo || "", url: a.url || "./", tag: a.id, id: a.id, token: a.token, acoes: a.id.startsWith("t-") }, c);
+    const tarefa = a.id.startsWith("t-"), habito = a.id.startsWith("h-");
+    n += await enviaUsuario(a.user_id, {
+      title: a.titulo, body: a.corpo || "", url: (a.url || "./").replace(/[?&]ini=\d+/, ""), tag: a.id, id: a.id, token: a.token,
+      acoes: tarefa || habito, fixo: tarefa || habito, ts: agora.getTime(), tipo: tarefa ? "tarefa" : habito ? "habito" : "aviso",
+    }, c);
   }
   // 2) resumo da manhã e pergunta do fim do dia
   for (const c of cfgs || []) {
@@ -72,9 +93,9 @@ async function roda() {
       const H = (its || []).filter((i: any) => i.k === "habito" && !i.data.arq && habVale(i.data, p.dia));
       let title = "", body = "", url = "./#hoje";
       if (tipo === "manha") {
-        title = `Bom dia! ${hoje.length} ${hoje.length === 1 ? "tarefa" : "tarefas"} para hoje`;
+        title = hoje.length ? `Hoje: ${hoje.length} ${hoje.length === 1 ? "tarefa" : "tarefas"}` + (atras.length ? `, ${atras.length} ${atras.length === 1 ? "atrasada" : "atrasadas"}` : "") : "Nada marcado para hoje";
         const ord = [...hoje].sort((a: any, b: any) => (a.data.h || "99").localeCompare(b.data.h || "99"));
-        body = ord.slice(0, 4).map((i: any) => (i.data.h ? i.data.h + " " : "• ") + i.data.t).join("\n") + (atras.length ? `\n${atras.length} atrasada(s)` : "");
+        body = ord.slice(0, 5).map((i: any) => (i.data.h ? i.data.h + "  " : "•  ") + i.data.t).join("\n") + (ord.length > 5 ? `\n+${ord.length - 5} mais` : "") + (!hoje.length && atras.length ? `${atras.length} ${atras.length === 1 ? "tarefa atrasada" : "tarefas atrasadas"}` : "");
       } else {
         const falta = H.filter((h: any) => !(h.data.log || []).includes(p.dia));
         title = "Fim do dia: quais atividades você fez hoje?";
@@ -93,7 +114,8 @@ async function acao(b: any) {
   const { data: a } = await sb.from("rumo_avisos").select("*").eq("id", b.id).eq("token", b.token).maybeSingle();
   if (!a) return resp({ erro: "aviso não encontrado" }, 404);
   if (b.acao === "adiar") {
-    await sb.from("rumo_avisos").update({ quando: new Date(Date.now() + (b.min || 30) * 6e4).toISOString(), enviado: false }).eq("user_id", a.user_id).eq("id", a.id);
+    const min = Math.min(Math.max(+b.min || 15, 1), 60 * 24 * 7);
+    await sb.from("rumo_avisos").update({ quando: new Date(Date.now() + min * 6e4).toISOString(), enviado: false, url: (a.url || "./").replace(/[?&]ini=\d+/, "") }).eq("user_id", a.user_id).eq("id", a.id);
     return resp({ ok: true });
   }
   const iid = a.id.slice(2);
@@ -101,7 +123,10 @@ async function acao(b: any) {
   if (!it) return resp({ erro: "tarefa não encontrada" }, 404);
   const d = { ...it.data }, cfg: any = (await sb.from("rumo_vapid").select("cfg").eq("user_id", a.user_id).maybeSingle()).data?.cfg || {};
   const hoje = partes(cfg.tz || "America/Sao_Paulo").dia;
-  if (d.rep && d.d) {
+  await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id);
+  if (a.id.startsWith("h-")) {
+    d.log = [...new Set([...(d.log || []), hoje])].slice(-800);
+  } else if (d.rep && d.d) {
     let n = proxD(d.d, d.rep);
     while (n <= hoje) n = proxD(n, d.rep);
     d.feitos = [...(d.feitos || []), hoje].slice(-400);

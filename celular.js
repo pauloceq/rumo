@@ -22,7 +22,7 @@
     const dt = new Date(H + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     const nome = t => esc(String(t.t).replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u, ''));
     const linha = prox ? `Próximo, <b>${prox.h}</b> · ${nome(prox)}`
-      : resto ? `${resto} ${resto === 1 ? 'tarefa aberta' : 'tarefas abertas'} hoje` : total ? 'Dia concluído. Bom trabalho.' : 'Nada marcado para hoje';
+      : resto ? `${resto} ${resto === 1 ? 'tarefa aberta' : 'tarefas abertas'} hoje` : total && ok === total ? 'Dia concluído. Bom trabalho.' : hb.length - hbF ? `Sem tarefas abertas · ${hb.length - hbF} ${hb.length - hbF === 1 ? 'hábito' : 'hábitos'} a marcar` : 'Nada marcado para hoje';
     return `<div class="cel-hero" role="group" aria-label="Resumo do dia">
       <div class="cel-anel" style="--p:${p}" aria-label="${ok} de ${total} feitos"><b>${total ? ok + '/' + total : '–'}</b></div>
       <div class="cel-hi"><div class="cel-d">${esc(dt.charAt(0).toUpperCase() + dt.slice(1))}</div><div class="cel-n">${linha}</div>
