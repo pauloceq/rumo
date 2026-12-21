@@ -23,6 +23,8 @@
       const mic = ad.querySelector('[data-act="voz"]');
       (mic || ad.lastElementChild).insertAdjacentHTML(mic ? 'beforebegin' : 'afterend', '<button type="button" class="ico tr-nota" data-tr="nota" title="Guardar como nota no Segundo cérebro" aria-label="Guardar como nota no Segundo cérebro">📝</button>');
     }
+    // sem internet: avisa que nada se perde
+    if (!navigator.onLine && !q('#main .corpo > .off-faixa')) corpo.insertAdjacentHTML('afterbegin', `<div class="off-faixa" role="status">📴 Sem internet. O que você fizer fica guardado neste aparelho e sobe sozinho quando a conexão voltar${S.fila?.length ? ` (${S.fila.length} ${S.fila.length === 1 ? 'alteração esperando' : 'alterações esperando'})` : ''}.</div>`);
     // atrasadas: tudo para amanhã num toque
     const g = q('#main .corpo > .grp.red');
     if (g && !g.querySelector('[data-tr="atrAmanha"]')) g.insertAdjacentHTML('beforeend', '<button type="button" data-tr="atrAmanha">Tudo para amanhã</button>');
@@ -65,11 +67,13 @@
   .tr-ac button.on{border-color:var(--ac);color:var(--ac)}
   .tr-ac button:active{transform:scale(.96)}
   .grp.red [data-tr="atrAmanha"]{margin-left:8px}
+  .off-faixa{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ora) 18%,var(--card));font-size:14px}
   .tr-nota{font-size:17px;line-height:1}
   .tk .ck{position:relative}.tk .ck::after{content:'';position:absolute;inset:-10px}
   `;
   document.head.append(css);
 
+  addEventListener('online', () => { try { desenha(); } catch (_) {} }); addEventListener('offline', () => { try { desenha(); } catch (_) {} });
   const orig = window.desenha;
   if (typeof orig === 'function') window.desenha = function () { const r = orig.apply(this, arguments); try { depois(); } catch (er) { console.warn(er); } return r; };
   try { depois(); } catch (_) {}
