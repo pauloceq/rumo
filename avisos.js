@@ -145,7 +145,7 @@
   // Diagnóstico dos avisos em etapas, na tela de Configurações
   async function diag() {
     const c = document.querySelector('#main .corpo > .card'); if (!c || S.rota !== 'config' || c.querySelector('#avDiag')) return;
-    c.insertAdjacentHTML('beforeend', '<div id="avDiag" class="av-diag" aria-live="polite"><p class="soft sm">Conferindo os avisos…</p></div>');
+    (c.querySelector(':scope > h2') || c).insertAdjacentHTML(c.querySelector(':scope > h2') ? 'afterend' : 'beforeend', '<div id="avDiag" class="av-diag" aria-live="polite"><p class="soft sm">Conferindo os avisos…</p></div>');
     const L = [], ok = (b, t, dica = '') => L.push(`<li class="${b === true ? 'ok' : b === false ? 'nao' : 'meio'}"><span>${b === true ? '✅' : b === false ? '⛔' : '⚪'}</span><span>${t}${dica ? `<small>${dica}</small>` : ''}</span></li>`);
     const perm = 'Notification' in window ? Notification.permission : 'x';
     ok(perm === 'granted' ? true : perm === 'denied' ? false : null, 'Permissão do navegador', perm === 'denied' ? 'Bloqueada: Chrome › ⋮ › Configurações › Notificações' : perm === 'default' ? 'Ainda não pedida: toque em Ativar' : perm === 'x' ? 'Este navegador não tem avisos' : '');
