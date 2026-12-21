@@ -101,6 +101,7 @@
   async function confere() {
     try {
       if (!S.user || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
+      try { await sb.auth.getSession(); } catch (_) {}
       const k = await chaves(), reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription(), novo = false;
       if (sub && LS.get('push-pub', '') && LS.get('push-pub', '') !== k.pub) { await sub.unsubscribe(); sub = null; }
@@ -109,8 +110,13 @@
       const ap = /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : /Windows/i.test(navigator.userAgent) ? 'Windows' : 'Outro';
       let j = sub.toJSON();
       const { data } = await sb.from('rumo_push').select('endpoint').eq('endpoint', j.endpoint).maybeSingle();
-      // o servidor só apaga um aparelho quando o Google diz que a inscrição morreu: então faz uma inscrição nova
-      if (!data && !novo) { try { await sub.unsubscribe(); } catch (_) {} sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(k.pub) }); j = sub.toJSON(); novo = true; }
+      // Só refaz a inscrição quando o servidor registrou que o Google recusou ESTE endereço (410/404).
+      // Nunca por "não achei a linha": logo depois de abrir, a sessão pode ainda não estar pronta e a busca volta vazia.
+      if (!data && !novo) {
+        let morto = false;
+        try { const { data: v } = await sb.from('rumo_vapid').select('cfg').maybeSingle(); const pe = v?.cfg?.pushErro; morto = !!(pe && pe.ep && j.endpoint.startsWith(pe.ep)); } catch (_) {}
+        if (morto) { try { await sub.unsubscribe(); } catch (_) {} sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(k.pub) }); j = sub.toJSON(); novo = true; }
+      }
       try { (await caches.open('rumo-cfg')).put('./_ep', new Response(j.endpoint)); } catch (_) {}
       if (!data || novo) {
         const hm = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
