@@ -105,12 +105,16 @@
       let sub = await reg.pushManager.getSubscription(), novo = false;
       if (sub && LS.get('push-pub', '') && LS.get('push-pub', '') !== k.pub) { await sub.unsubscribe(); sub = null; }
       if (!sub) { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(k.pub) }); novo = true; }
-      const j = sub.toJSON(), ap = /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : /Windows/i.test(navigator.userAgent) ? 'Windows' : 'Outro';
+      try { (await caches.open('rumo-cfg')).put('./_pub', new Response(k.pub)); } catch (_) {}
+      const ap = /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : /Windows/i.test(navigator.userAgent) ? 'Windows' : 'Outro';
+      let j = sub.toJSON();
       const { data } = await sb.from('rumo_push').select('endpoint').eq('endpoint', j.endpoint).maybeSingle();
+      // o servidor só apaga um aparelho quando o Google diz que a inscrição morreu: então faz uma inscrição nova
+      if (!data && !novo) { try { await sub.unsubscribe(); } catch (_) {} sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(k.pub) }); j = sub.toJSON(); novo = true; }
       if (!data || novo) {
         const { error } = await sb.from('rumo_push').upsert({ endpoint: j.endpoint, sub: j, aparelho: ap }, { onConflict: 'endpoint' });
         if (error) throw error;
-        LS.set('push-ok', true); LS.set('push-pub', k.pub);
+        LS.set('push-ok', true); LS.set('push-pub', k.pub); try { (await caches.open('rumo-cfg')).put('./_pub', new Response(k.pub)); } catch (_) {}
         try { await salvaCfgServ(); } catch (_) {}
         S.av = {}; LS.set('av', {}); revisaAvisos();
         console.log('Rumo: aparelho registrado de novo para avisos');
@@ -120,6 +124,7 @@
   setTimeout(confere, 2500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) confere(); });
   window.RUMO_confere = confere;
+  setInterval(() => { if (!document.hidden) confere(); }, 6e5);
   // aviso na tela quando este aparelho não pode receber
   function faixa() {
     try {

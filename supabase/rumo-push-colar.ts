@@ -77,7 +77,14 @@ async function enviaUsuario(uid: string, payload: Record<string, unknown>, chave
   for (const s of subs || []) {
     try {
       const r = await enviaPush(s.sub, JSON.stringify(payload), chaves, CONTATO);
-      if (r.status === 404 || r.status === 410) await sb.from("rumo_push").delete().eq("endpoint", s.endpoint);
+      if (r.status === 404 || r.status === 410) {
+        const txt = await r.text().catch(() => "");
+        console.log("push recusado", r.status, txt.slice(0, 200));
+        await sb.from("rumo_push").delete().eq("endpoint", s.endpoint);
+        const cfg = { ...(chaves?.cfg || {}), pushErro: { st: r.status, em: new Date().toISOString(), ep: String(s.endpoint).slice(0, 60), tx: txt.slice(0, 120) } };
+        if (chaves) chaves.cfg = cfg;
+        await sb.from("rumo_vapid").update({ cfg }).eq("user_id", uid);
+      }
       else if (r.ok) ok++;
       else console.log("push", r.status, await r.text());
     } catch (e) { console.log("push erro", String(e)); }
@@ -103,6 +110,17 @@ async function roda() {
       const fim = !it || it.apagado || (a.id.startsWith("t-") ? !!it.data.st : (it.data.log || []).includes(p.dia) || !!it.data.arq);
       if (fim) { await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id); continue; }
     }
+    if (!c) continue;
+    // guardado há mais de 12 horas sem nenhum aparelho para receber: não manda mais (evita uma enxurrada quando o celular voltar)
+    if (agora.getTime() - new Date(a.quando).getTime() > 12 * 36e5) { await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id); continue; }
+    const tarefa = a.id.startsWith("t-"), habito = a.id.startsWith("h-");
+    const recebeu = await enviaUsuario(a.user_id, {
+      title: a.titulo, body: a.corpo || "", url: (a.url || "./").replace(/[?&]ini=\d+/, ""), tag: a.id, id: a.id, token: a.token,
+      acoes: tarefa || habito, fixo: tarefa || habito, ts: agora.getTime(), tipo: tarefa ? "tarefa" : habito ? "habito" : "aviso",
+    }, c);
+    // nenhum aparelho recebeu: o aviso fica guardado e sai assim que o celular voltar a ser cadastrado
+    if (!recebeu) continue;
+    n += recebeu;
     // lembrete insistente: volta a avisar a cada N minutos, por até 2 horas
     const ins = +cfg.insistir || 0, ini = a.url && /[?&]ini=(\d+)/.exec(a.url)?.[1];
     const comeco = ini ? +ini : agora.getTime();
@@ -112,12 +130,6 @@ async function roda() {
     } else {
       await sb.from("rumo_avisos").update({ enviado: true }).eq("user_id", a.user_id).eq("id", a.id);
     }
-    if (!c) continue;
-    const tarefa = a.id.startsWith("t-"), habito = a.id.startsWith("h-");
-    n += await enviaUsuario(a.user_id, {
-      title: a.titulo, body: a.corpo || "", url: (a.url || "./").replace(/[?&]ini=\d+/, ""), tag: a.id, id: a.id, token: a.token,
-      acoes: tarefa || habito, fixo: tarefa || habito, ts: agora.getTime(), tipo: tarefa ? "tarefa" : habito ? "habito" : "aviso",
-    }, c);
   }
   // 2) resumo da manhã e pergunta do fim do dia
   for (const c of cfgs || []) {
@@ -150,6 +162,15 @@ async function roda() {
 
 // botões da notificação: "feito" e "adiar"
 async function acao(b: any) {
+  if (b?.acao === "troca") {
+    const velho = String(b.velho || ""), novo = b.sub;
+    if (!velho.startsWith("https://") || !novo?.endpoint || !String(novo.endpoint).startsWith("https://")) return resp({ erro: "pedido inválido" }, 400);
+    const { data: v } = await sb.from("rumo_push").select("user_id, aparelho").eq("endpoint", velho).maybeSingle();
+    if (!v) return resp({ erro: "aparelho não encontrado" }, 404);
+    await sb.from("rumo_push").delete().eq("endpoint", velho);
+    await sb.from("rumo_push").upsert({ user_id: v.user_id, endpoint: novo.endpoint, sub: novo, aparelho: v.aparelho }, { onConflict: "endpoint" });
+    return resp({ ok: true });
+  }
   if (!b?.id || !b?.token || !["feito", "adiar"].includes(b.acao)) return resp({ erro: "pedido inválido" }, 400);
   const { data: a } = await sb.from("rumo_avisos").select("*").eq("id", b.id).eq("token", b.token).maybeSingle();
   if (!a) return resp({ erro: "aviso não encontrado" }, 404);

@@ -1,7 +1,7 @@
 // Rumo: abre rápido (guarda a casca do app) e mostra os avisos que o servidor manda.
-const V = 'rumo-v15';
+const V = 'rumo-v16';
 const FN = 'https://oggbfkdmbuwadoafnncd.supabase.co/functions/v1/rumo-push';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=4', './badge-96.png', './avisos.js?v=3', './menu.js?v=2', './cal.js?v=1', './abas.js?v=1', './ajustes.js?v=2'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=4', './badge-96.png', './avisos.js?v=4', './menu.js?v=2', './cal.js?v=1', './abas.js?v=1', './ajustes.js?v=2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
@@ -48,4 +48,20 @@ self.addEventListener('notificationclick', e => {
     return;
   }
   e.waitUntil(abre(new URL(d.url || './', self.registration.scope).href));
+});
+
+// O Chrome às vezes renova a inscrição de avisos sozinho; aqui o novo endereço vai para o servidor na hora.
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    const velho = e.oldSubscription && e.oldSubscription.endpoint;
+    let sub = e.newSubscription;
+    if (!sub) {
+      let key = e.oldSubscription && e.oldSubscription.options && e.oldSubscription.options.applicationServerKey;
+      if (!key) { const r = await (await caches.open('rumo-cfg')).match('./_pub'); if (r) key = b64u(await r.text()); }
+      if (!key) return;
+      sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
+    if (velho) await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'troca', velho, sub: sub.toJSON() }) });
+  })().catch(() => {}));
 });
