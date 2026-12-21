@@ -192,6 +192,7 @@
     if (get('escFeitas', false)) {
       qq('#main .corpo .tk.feito').forEach(e => e.classList.add('mm-esc'));
       qq('#main .corpo > .grp').forEach(g => { if (/^Conclu/.test(g.textContent.trim())) g.classList.add('mm-esc'); });
+      qq('#main .corpo .fe-bx').forEach(g => g.classList.add('mm-esc'));
     }
     // detalhes e subtarefas
     const det = get('det', false), sub = get('sub', false);
