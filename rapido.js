@@ -5,6 +5,8 @@
   'use strict';
   const q = s => document.querySelector(s), qq = s => [...document.querySelectorAll(s)];
   const seg = () => { const x = new Date(hoje() + 'T12:00'); const n = ((8 - x.getDay()) % 7) || 7; return soma(hoje(), n); };
+  let filaDesde = 0;
+  setInterval(() => { if (S.fila?.length && navigator.onLine && !document.hidden && !document.activeElement?.matches('input,textarea,select,[contenteditable]') && !q('#det.on,#celFolha') && Date.now() - filaDesde > 30000 && !q('#main .corpo > .off-faixa')) try { desenha(); } catch (_) {} }, 15000);
   const DIAS = () => [['hoje', 'Hoje', hoje()], ['amanha', 'Amanhã', soma(hoje(), 1)], ['seg', 'Seg', seg()], ['sem', '+1 sem', soma(hoje(), 7)]];
 
   function depois() {
@@ -25,6 +27,11 @@
     }
     // sem internet: avisa que nada se perde
     if (!navigator.onLine && !q('#main .corpo > .off-faixa')) corpo.insertAdjacentHTML('afterbegin', `<div class="off-faixa" role="status">📴 Sem internet. O que você fizer fica guardado neste aparelho e sobe sozinho quando a conexão voltar${S.fila?.length ? ` (${S.fila.length} ${S.fila.length === 1 ? 'alteração esperando' : 'alterações esperando'})` : ''}.</div>`);
+    // com internet, mas alterações paradas há mais de 30 s: mostra e oferece tentar de novo
+    const nf = S.fila?.length || 0;
+    if (!nf) filaDesde = 0; else if (!filaDesde) filaDesde = Date.now();
+    if (navigator.onLine && nf && filaDesde && Date.now() - filaDesde > 30000 && !q('#main .corpo > .off-faixa'))
+      corpo.insertAdjacentHTML('afterbegin', `<div class="off-faixa" role="status">⏳ ${nf} ${nf === 1 ? 'alteração ainda não subiu' : 'alterações ainda não subiram'} para o servidor. Elas estão guardadas neste aparelho. <button type="button" class="btn sm" data-act="sincAgora">Tentar de novo</button></div>`);
     // atrasadas: tudo para amanhã num toque
     const g = q('#main .corpo > .grp.red');
     if (g && !g.querySelector('[data-tr="atrAmanha"]')) g.insertAdjacentHTML('beforeend', '<button type="button" data-tr="atrAmanha">Tudo para amanhã</button>');
