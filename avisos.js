@@ -95,6 +95,7 @@
   if (typeof orig === 'function') window.desenha = function () { const r = orig.apply(this, arguments); setTimeout(limpa, 0); setTimeout(migra, 1500); return r; };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) limpa(); });
   // a notificação concluiu algo: atualiza a tela
+  navigator.serviceWorker?.addEventListener('message', e => { const h = e.data && e.data.ir; if (typeof h === 'string' && /^#[\w-]*$/.test(h) && location.hash !== h) location.hash = h; });
   navigator.serviceWorker?.addEventListener('message', async e => { if (e.data === 'atualiza') { try { await puxa(); desenha(); } catch (_) {} } });
   // Toda vez que o app abre: se o celular já deu permissão, garante que o servidor tem este aparelho.
   // (A inscrição do Android pode expirar ou sumir depois de reinstalar o app; aí os avisos param sem dar erro.)

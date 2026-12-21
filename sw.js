@@ -1,7 +1,7 @@
 // Rumo: abre rápido (guarda a casca do app) e mostra os avisos que o servidor manda.
-const V = 'rumo-v38';
+const V = 'rumo-v39';
 const FN = 'https://oggbfkdmbuwadoafnncd.supabase.co/functions/v1/rumo-push';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=7', './badge-96.png', './avisos.js?v=13', './menu.js?v=2', './cal.js?v=1', './abas.js?v=3', './ajustes.js?v=2','./rapido.js?v=7','./noite.js?v=3'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=7', './badge-96.png', './avisos.js?v=14', './menu.js?v=2', './cal.js?v=1', './abas.js?v=3', './ajustes.js?v=2','./rapido.js?v=7','./noite.js?v=3'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
@@ -26,7 +26,17 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(d.title || 'Rumo', op));
 });
 const abre = alvo => self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-  for (const c of cs) if (c.url.startsWith(self.registration.scope)) { c.navigate(alvo).catch(() => {}); return c.focus(); }
+  // Prefere a janela do app que já está aberta; só troca de tela se precisar (evita recarregar à toa).
+  const meus = cs.filter(c => c.url.startsWith(self.registration.scope)).sort((a, b) => (b.focused - a.focused) || ((b.visibilityState === 'visible') - (a.visibilityState === 'visible')));
+  const c = meus[0];
+  if (c) {
+    if (c.url !== alvo) {
+      const a = new URL(alvo), u = new URL(c.url);
+      if (a.pathname === u.pathname && a.search === u.search) c.postMessage({ ir: a.hash });
+      else c.navigate(alvo).catch(() => c.postMessage({ ir: a.hash }));
+    }
+    return c.focus();
+  }
   return self.clients.openWindow(alvo);
 });
 self.addEventListener('notificationclick', e => {

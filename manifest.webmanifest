@@ -1,9 +1,11 @@
 {
   "name": "Rumo — tarefas e hábitos",
   "short_name": "Rumo",
+  "id": "./",
   "start_url": "./#hoje",
   "scope": "./",
   "display": "standalone",
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
   "background_color": "#ffffff",
   "theme_color": "#4772fa",
   "lang": "pt-BR",
