@@ -111,8 +111,10 @@
       const { data } = await sb.from('rumo_push').select('endpoint').eq('endpoint', j.endpoint).maybeSingle();
       // o servidor só apaga um aparelho quando o Google diz que a inscrição morreu: então faz uma inscrição nova
       if (!data && !novo) { try { await sub.unsubscribe(); } catch (_) {} sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(k.pub) }); j = sub.toJSON(); novo = true; }
+      try { (await caches.open('rumo-cfg')).put('./_ep', new Response(j.endpoint)); } catch (_) {}
       if (!data || novo) {
-        const { error } = await sb.from('rumo_push').upsert({ endpoint: j.endpoint, sub: j, aparelho: ap }, { onConflict: 'endpoint' });
+        const hm = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const { error } = await sb.from('rumo_push').upsert({ endpoint: j.endpoint, sub: j, aparelho: ap + ' · ' + hm + ' · ' + (data ? 'renovado' : novo ? 'novo' : 'recadastrado') }, { onConflict: 'endpoint' });
         if (error) throw error;
         LS.set('push-ok', true); LS.set('push-pub', k.pub); try { (await caches.open('rumo-cfg')).put('./_pub', new Response(k.pub)); } catch (_) {}
         try { await salvaCfgServ(); } catch (_) {}
@@ -131,7 +133,7 @@
       const c = document.querySelector('#main .corpo'); if (!c || S.rota !== 'hoje' || c.querySelector('.av-off')) return;
       const p = 'Notification' in window ? Notification.permission : 'x';
       if (p === 'granted') return;
-      c.insertAdjacentHTML('afterbegin', `<div class="av-off" style="display:flex;gap:10px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,var(--bg));font-size:14px"><span style="flex:1">${p === 'denied' ? '🔕 Os avisos estão <b>bloqueados</b> neste navegador. No Chrome: toque em ⋮ › Configurações › Notificações (ou no cadeado ao lado do endereço) e permita o Rumo.' : p === 'x' ? '🔕 Este navegador não recebe avisos. No iPhone, instale o Rumo na Tela de Início.' : '🔕 Este aparelho ainda não recebe os avisos do Rumo.'}</span>${p === 'default' ? '<button class="btn sm pri" data-act="ativaPush">Ativar</button>' : ''}</div>`);
+      c.insertAdjacentHTML('afterbegin', `<div class="av-off" style="display:flex;gap:10px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,var(--bg));font-size:14px"><span style="flex:1">${p === 'denied' ? '🔕 Avisos <b>bloqueados</b> no navegador. Libere em Chrome › ⋮ › Configurações › Notificações.' : p === 'x' ? '🔕 Este navegador não recebe avisos. No iPhone, instale o Rumo na Tela de Início.' : '🔕 Este aparelho ainda não recebe os avisos do Rumo.'}</span>${p === 'default' ? '<button class="btn sm pri" data-act="ativaPush">Ativar</button>' : ''}</div>`);
     } catch (_) {}
   }
   const od2 = window.desenha;

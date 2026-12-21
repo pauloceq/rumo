@@ -1,7 +1,7 @@
 // Rumo: abre rápido (guarda a casca do app) e mostra os avisos que o servidor manda.
-const V = 'rumo-v17';
+const V = 'rumo-v19';
 const FN = 'https://oggbfkdmbuwadoafnncd.supabase.co/functions/v1/rumo-push';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=4', './badge-96.png', './avisos.js?v=5', './menu.js?v=2', './cal.js?v=1', './abas.js?v=2', './ajustes.js?v=2'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=4', './badge-96.png', './avisos.js?v=7', './menu.js?v=2', './cal.js?v=1', './abas.js?v=3', './ajustes.js?v=2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
@@ -54,7 +54,8 @@ self.addEventListener('notificationclick', e => {
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 self.addEventListener('pushsubscriptionchange', e => {
   e.waitUntil((async () => {
-    const velho = e.oldSubscription && e.oldSubscription.endpoint;
+    let velho = e.oldSubscription && e.oldSubscription.endpoint;
+    if (!velho) { const r = await (await caches.open('rumo-cfg')).match('./_ep'); if (r) velho = await r.text(); }
     let sub = e.newSubscription;
     if (!sub) {
       let key = e.oldSubscription && e.oldSubscription.options && e.oldSubscription.options.applicationServerKey;
@@ -62,6 +63,7 @@ self.addEventListener('pushsubscriptionchange', e => {
       if (!key) return;
       sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     }
+    try { (await caches.open('rumo-cfg')).put('./_ep', new Response(sub.endpoint)); } catch (_) {}
     if (velho) await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'troca', velho, sub: sub.toJSON() }) });
   })().catch(() => {}));
 });

@@ -115,10 +115,12 @@
       const r1 = await sb.from('rumo_avisos').select('id,quando,titulo,corpo,url,token,enviado').eq('enviado', false).gte('quando', new Date(agora - 6e4).toISOString()).order('quando').limit(40);
       const r2 = await sb.from('rumo_avisos').select('id,quando,titulo,corpo,url,token,enviado').eq('enviado', true).gte('quando', new Date(agora - 864e5).toISOString()).lte('quando', agora.toISOString()).order('quando', { ascending: false }).limit(20);
       prox = (r1.data || []).filter(a => a.id.startsWith('t-') || a.id.startsWith('h-'));
+      // o mesmo compromisso com aviso antes e na hora aparece numa linha só
+      const g = new Map(); for (const a of prox) { const k = a.id.split('@')[0], x = g.get(k); if (x) (x.mais ||= []).push(a.quando); else g.set(k, { ...a }); } prox = [...g.values()];
       foi = (r2.data || []).filter(a => a.id.startsWith('t-') || a.id.startsWith('h-'));
     } catch (er) { console.warn(er); }
     const nomeR = a => a.titulo === 'manha' ? 'Resumo da manhã' : a.titulo === 'noite' ? 'Pergunta do fim do dia' : a.titulo;
-    const item = (a, ja) => { const d = new Date(a.quando); return `<div class="av${ja ? ' ok' : ''}"><div class="h">${diaN(d) === 'Hoje' ? '' : diaN(d) + '<br>'}${hm(d)}</div><div class="t" data-sn="abre" data-u="${E(a.url || '')}"><b>${E(nomeR(a))}</b><small>${E((a.corpo || '').replace(/(^|·\s*)(Hoje|Amanhã|Ontem),\s*/g, '$1'))}</small></div>${ja ? '' : `<button data-sn="adiar" data-id="${E(a.id)}" data-k="${E(a.token)}" data-n="${E(a.titulo)}">Adiar</button>`}</div>`; };
+    const item = (a, ja) => { const d = new Date(a.quando); return `<div class="av${ja ? ' ok' : ''}"><div class="h">${diaN(d) === 'Hoje' ? '' : diaN(d) + '<br>'}${hm(d)}</div><div class="t" data-sn="abre" data-u="${E(a.url || '')}"><b>${E(nomeR(a))}</b><small>${E((a.corpo || '').replace(/(^|·\s*)(Hoje|Amanhã|Ontem),\s*/g, '$1'))}${a.mais ? `<br>e de novo às ${a.mais.map(q => hm(new Date(q))).join(', ')}` : ''}</small></div>${ja ? '' : `<button data-sn="adiar" data-id="${E(a.id)}" data-k="${E(a.token)}" data-n="${E(a.titulo)}">Adiar</button>`}</div>`; };
     p.innerHTML = `<h3><span>🔔 Avisos</span></h3>`
       + `<h4>Próximos</h4>${prox.length ? prox.map(a => item(a, false)).join('') : '<p class="pe">Nenhum aviso agendado.</p>'}`
       + (foi.length ? `<h4>Últimas 24 horas</h4>${foi.map(a => item(a, true)).join('')}` : '')
