@@ -142,7 +142,31 @@
       c.insertAdjacentHTML('afterbegin', `<div class="av-off" style="display:flex;gap:10px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,var(--bg));font-size:14px"><span style="flex:1">${p === 'denied' ? '🔕 Avisos <b>bloqueados</b> no navegador. Libere em Chrome › ⋮ › Configurações › Notificações.' : p === 'x' ? '🔕 Este navegador não recebe avisos. No iPhone, instale o Rumo na Tela de Início.' : '🔕 Este aparelho ainda não recebe os avisos do Rumo.'}</span>${p === 'default' ? '<button class="btn sm pri" data-act="ativaPush">Ativar</button>' : ''}</div>`);
     } catch (_) {}
   }
+  // Diagnóstico dos avisos em etapas, na tela de Configurações
+  async function diag() {
+    const c = document.querySelector('#main .corpo > .card'); if (!c || S.rota !== 'config' || c.querySelector('#avDiag')) return;
+    c.insertAdjacentHTML('beforeend', '<div id="avDiag" class="av-diag" aria-live="polite"><p class="soft sm">Conferindo os avisos…</p></div>');
+    const L = [], ok = (b, t, dica = '') => L.push(`<li class="${b === true ? 'ok' : b === false ? 'nao' : 'meio'}"><span>${b === true ? '✅' : b === false ? '⛔' : '⚪'}</span><span>${t}${dica ? `<small>${dica}</small>` : ''}</span></li>`);
+    const perm = 'Notification' in window ? Notification.permission : 'x';
+    ok(perm === 'granted' ? true : perm === 'denied' ? false : null, 'Permissão do navegador', perm === 'denied' ? 'Bloqueada: Chrome › ⋮ › Configurações › Notificações' : perm === 'default' ? 'Ainda não pedida: toque em Ativar' : perm === 'x' ? 'Este navegador não tem avisos' : '');
+    let reg = null, sub = null, serv = null, erro = null;
+    try { reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 3000))]); } catch (_) {}
+    ok(!!reg, 'Serviço de fundo do app', reg ? '' : 'Feche e abra o app');
+    try { sub = reg && await reg.pushManager.getSubscription(); } catch (_) {}
+    ok(!!sub, 'Inscrição neste aparelho', sub ? '' : 'Toque em Ativar');
+    try { if (sub) { const { data } = await sb.from('rumo_push').select('endpoint').eq('endpoint', sub.endpoint).maybeSingle(); serv = !!data; } const { data: v } = await sb.from('rumo_vapid').select('cfg').maybeSingle(); erro = v?.cfg?.pushErro || null; } catch (_) {}
+    ok(sub ? serv : null, 'Servidor conhece este aparelho', sub && !serv ? 'Toque em Consertar' : '');
+    if (erro) { const daqui = sub && sub.endpoint.startsWith(erro.ep); L.push(`<li class="meio"><span>ℹ️</span><span>Última recusa do Google: ${new Date(erro.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}<small>${daqui ? 'Foi este aparelho: toque em Consertar' : 'Foi outro aparelho ou uma instalação antiga'}</small></span></li>`); }
+    const d = document.querySelector('#avDiag'); if (!d) return;
+    d.innerHTML = `<ul>${L.join('')}</ul>${perm === 'granted' ? '<button class="btn sm" data-act="consertaAv">Consertar avisos</button>' : ''}`;
+  }
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-act="consertaAv"]')) return;
+    e.stopPropagation();
+    try { const reg = await navigator.serviceWorker.ready, s = await reg.pushManager.getSubscription(); if (s) { const { data } = await sb.from('rumo_push').select('endpoint').eq('endpoint', s.endpoint).maybeSingle(); if (!data) { await s.unsubscribe(); } } } catch (_) {}
+    await confere(); toast('Avisos conferidos neste aparelho.'); document.querySelector('#avDiag')?.remove(); diag();
+  }, true);
   const od2 = window.desenha;
-  window.desenha = function () { const r = od2.apply(this, arguments); faixa(); return r; };
+  window.desenha = function () { const r = od2.apply(this, arguments); faixa(); setTimeout(diag, 0); return r; };
   window.RUMO_adiar = folha;
 })();
