@@ -112,7 +112,7 @@ async function roda() {
         const falta = H.filter((h: any) => !(h.data.log || []).includes(p.dia));
         title = "Fim do dia: quais atividades você fez hoje?";
         body = (falta.length ? "Falta marcar: " + falta.map((h: any) => h.data.nome).join(", ") : "Todos os hábitos de hoje marcados. 👏") + (hoje.length ? `\n${hoje.length} tarefa(s) de hoje ainda abertas` : "");
-        url = "./#habitos";
+        url = "./#fechar";
       }
       n += await enviaUsuario(c.user_id, { title, body, url, tag: id }, c);
     }

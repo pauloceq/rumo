@@ -79,7 +79,7 @@
       return;
     }
     if (k === 'atrAmanha') {
-      const am = soma(hoje(), 1), L = abertas().filter(t => t.d && t.d < hoje());
+      const am = soma(hoje(), 1), L = abertas().filter(t => t.d && (S.rota === 'fechar' ? t.d <= hoje() : t.d < hoje()));
       if (!L.length) return;
       const antes = L.map(t => [t._id, t.d]);
       for (const t of L) muda(t._id, { d: am });
