@@ -17,6 +17,12 @@
         alvo.insertAdjacentHTML('beforeend', `<div class="tr-ac" role="group" aria-label="Quando fazer">${DIAS().map(([k, n, d]) => `<button type="button" data-tr="${k}" data-id="${t._id}" class="${t.d === d ? 'on' : ''}">${n}</button>`).join('')}</div>`);
       }
     }
+    // captura universal: o mesmo campo guarda uma nota no Segundo cérebro
+    for (const ad of qq('#main .add:has(#qadd), #celFolha .add:has(#qadd)')) {
+      if (ad.querySelector('[data-tr="nota"]')) continue;
+      const mic = ad.querySelector('[data-act="voz"]');
+      (mic || ad.lastElementChild).insertAdjacentHTML(mic ? 'beforebegin' : 'afterend', '<button type="button" class="ico tr-nota" data-tr="nota" title="Guardar como nota no Segundo cérebro" aria-label="Guardar como nota no Segundo cérebro">📝</button>');
+    }
     // atrasadas: tudo para amanhã num toque
     const g = q('#main .corpo > .grp.red');
     if (g && !g.querySelector('[data-tr="atrAmanha"]')) g.insertAdjacentHTML('beforeend', '<button type="button" data-tr="atrAmanha">Tudo para amanhã</button>');
@@ -26,6 +32,16 @@
     const b = e.target.closest('[data-tr]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const k = b.dataset.tr;
+    if (k === 'nota') {
+      const i = q('#qadd'), tx = (i?.value || '').trim();
+      if (!tx) { toast('Escreva a nota no campo e toque em 📝.'); i?.focus(); return; }
+      const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const lin = tx.split('\n'), titulo = lin[0].slice(0, 120), texto = lin.slice(1).join('\n').trim() || (lin[0].length > 120 ? tx : '');
+      const agora = new Date().toISOString();
+      sb.from('sc_registros').insert({ id, data: { titulo, texto, tipo: 'Nota', data: hoje(), hora: '', area: '', servico: '', empresa: '', pessoas: [], tags: [], status: '', prazo: '', link: '', origem: 'captura', criadoEm: agora, atualizadoEm: agora } })
+        .then(({ error }) => { if (error) { console.warn(error); toast('Não deu para guardar a nota agora.'); return; } i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); toast('Nota guardada no Segundo cérebro.', null, '', () => window.open('https://pauloceq.github.io/cerebro/#n-' + id, '_blank', 'noopener')); });
+      return;
+    }
     if (k === 'atrAmanha') {
       const am = soma(hoje(), 1), L = abertas().filter(t => t.d && t.d < hoje());
       if (!L.length) return;
@@ -49,6 +65,7 @@
   .tr-ac button.on{border-color:var(--ac);color:var(--ac)}
   .tr-ac button:active{transform:scale(.96)}
   .grp.red [data-tr="atrAmanha"]{margin-left:8px}
+  .tr-nota{font-size:17px;line-height:1}
   .tk .ck{position:relative}.tk .ck::after{content:'';position:absolute;inset:-10px}
   `;
   document.head.append(css);
