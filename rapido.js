@@ -1,0 +1,59 @@
+// Rumo: menos toques no dia a dia.
+// Caixa de entrada com botões de triagem em cada tarefa, atrasadas para amanhã de uma vez,
+// e caixinha de concluir com área de toque maior.
+(() => {
+  'use strict';
+  const q = s => document.querySelector(s), qq = s => [...document.querySelectorAll(s)];
+  const seg = () => { const x = new Date(hoje() + 'T12:00'); const n = ((8 - x.getDay()) % 7) || 7; return soma(hoje(), n); };
+  const DIAS = () => [['hoje', 'Hoje', hoje()], ['amanha', 'Amanhã', soma(hoje(), 1)], ['seg', 'Seg', seg()], ['sem', '+1 sem', soma(hoje(), 7)]];
+
+  function depois() {
+    const corpo = q('#main .corpo'); if (!corpo) return;
+    if (S.rota === 'entrada' && !LS.get('triagemOff', false)) {
+      for (const e of qq('#main .corpo .tk[data-tk]')) {
+        if (e.querySelector('.tr-ac') || e.closest('.fe-bx')) continue;
+        const t = tk(e.dataset.tk); if (!t || t.st) continue;
+        const alvo = e.querySelector('.tx') || e.querySelector('.tt')?.parentNode || e;
+        alvo.insertAdjacentHTML('beforeend', `<div class="tr-ac" role="group" aria-label="Quando fazer">${DIAS().map(([k, n, d]) => `<button type="button" data-tr="${k}" data-id="${t._id}" class="${t.d === d ? 'on' : ''}">${n}</button>`).join('')}</div>`);
+      }
+    }
+    // atrasadas: tudo para amanhã num toque
+    const g = q('#main .corpo > .grp.red');
+    if (g && !g.querySelector('[data-tr="atrAmanha"]')) g.insertAdjacentHTML('beforeend', '<button type="button" data-tr="atrAmanha">Tudo para amanhã</button>');
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tr]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const k = b.dataset.tr;
+    if (k === 'atrAmanha') {
+      const am = soma(hoje(), 1), L = abertas().filter(t => t.d && t.d < hoje());
+      if (!L.length) return;
+      const antes = L.map(t => [t._id, t.d]);
+      for (const t of L) muda(t._id, { d: am });
+      desenha();
+      toast(`${L.length} ${L.length === 1 ? 'tarefa passou' : 'tarefas passaram'} para amanhã.`, () => { for (const [id, d] of antes) muda(id, { d }); desenha(); });
+      return;
+    }
+    const d = DIAS().find(x => x[0] === k); const t = tk(b.dataset.id); if (!d || !t) return;
+    const antes = t.d || '';
+    muda(t._id, { d: d[2] });
+    desenha();
+    toast(`“${t.t.replace(/^\S+\s/, '').slice(0, 40)}” para ${({ hoje: 'hoje', amanha: 'amanhã', seg: 'segunda', sem: 'daqui a 1 semana' })[k]}.`, () => { muda(t._id, { d: antes }); desenha(); });
+  }, true);
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .tr-ac{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tr-ac button{border:1px solid var(--ln);background:var(--bg2);color:var(--tx2);border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;min-height:32px;cursor:pointer}
+  .tr-ac button.on{border-color:var(--ac);color:var(--ac)}
+  .tr-ac button:active{transform:scale(.96)}
+  .grp.red [data-tr="atrAmanha"]{margin-left:8px}
+  .tk .ck{position:relative}.tk .ck::after{content:'';position:absolute;inset:-10px}
+  `;
+  document.head.append(css);
+
+  const orig = window.desenha;
+  if (typeof orig === 'function') window.desenha = function () { const r = orig.apply(this, arguments); try { depois(); } catch (er) { console.warn(er); } return r; };
+  try { depois(); } catch (_) {}
+})();
