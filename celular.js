@@ -30,9 +30,16 @@
   }
 
   function depois() {
-    if (!cel()) return;
     const corpo = q('#main .corpo');
     if (!corpo) return;
+    // no computador também: o que está em "Faça agora" não se repete logo abaixo
+    if (!cel()) {
+      const ag0 = new Set(qq('#main .agora .tk[data-tk]').map(e => e.dataset.tk));
+      if (ag0.size) qq('#main .corpo > .tk[data-tk]').forEach(e => { if (ag0.has(e.dataset.tk)) e.classList.add('pc-dup'); });
+      const g0 = q('#main .corpo > .grp.red');
+      if (g0) { let n = g0.nextElementSibling, vis = 0; while (n && n.classList.contains('tk')) { if (!n.classList.contains('pc-dup')) vis++; n = n.nextElementSibling; } g0.classList.toggle('pc-vazio', !vis); }
+      return;
+    }
     if (S.rota === 'hoje' && !corpo.querySelector('.cel-hero')) corpo.insertAdjacentHTML('afterbegin', resumo());
     // o que já está em "Faça agora" não se repete nas atrasadas
     const ag = new Set(qq('#main .agora .tk[data-tk]').map(e => e.dataset.tk));

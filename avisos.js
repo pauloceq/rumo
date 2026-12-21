@@ -158,7 +158,9 @@
     ok(sub ? serv : null, 'Servidor conhece este aparelho', sub && !serv ? 'Toque em Consertar' : '');
     if (erro) { const daqui = sub && sub.endpoint.startsWith(erro.ep); L.push(`<li class="meio"><span>ℹ️</span><span>Última recusa do Google: ${new Date(erro.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}<small>${daqui ? 'Foi este aparelho: toque em Consertar' : 'Foi outro aparelho ou uma instalação antiga'}</small></span></li>`); }
     const d = document.querySelector('#avDiag'); if (!d) return;
-    d.innerHTML = `<ul>${L.join('')}</ul>${perm === 'granted' ? '<button class="btn sm" data-act="consertaAv">Consertar avisos</button>' : ''}`;
+    const tudo = perm === 'granted' && reg && sub && serv;
+    const est = tudo ? '<p class="av-est ok">✅ <b>Ativo:</b> este aparelho recebe os avisos.</p>' : perm === 'denied' ? '<p class="av-est nao">⛔ <b>Bloqueado</b> no navegador. Libere em Chrome › ⋮ › Configurações › Notificações.</p>' : perm === 'granted' ? '<p class="av-est meio">⚠️ <b>Precisa de ação:</b> toque em Consertar avisos.</p>' : '<p class="av-est meio">⚠️ <b>Desligado:</b> toque em Ativar avisos neste aparelho.</p>';
+    d.innerHTML = est + `<ul>${L.join('')}</ul>${perm === 'granted' ? '<button class="btn sm" data-act="consertaAv">Consertar avisos</button>' : ''}`;
   }
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-act="consertaAv"]')) return;
