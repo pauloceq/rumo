@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--ac:#3b66f5;--ac2:#eaf0ff;--bg:#f8fafc;--card:#ffffff;--bg2:#f1f5f9;--bg3:#e2e8f0;--tx:#0f172a;--tx2:#475569;--tx3:#94a3b8;--ln:#e2e8f0;--red:#e5484d;--ora:#f5a524;--blu:#4772fa;--gre:#30a46c;--sh:0 8px 30px rgba(0,0,0,.12);--r:10px}
-@media (prefers-color-scheme:dark){:root:not(.claro){--ac:#6b8efe;--bg:#0f1117;--card:#161922;--bg2:#1b1f2a;--bg3:#252a36;--tx:#e6e9ef;--tx2:#a3acbb;--tx3:#6b7383;--ln:#262b37;--ac2:#1e2a4d;--sh:0 8px 30px rgba(0,0,0,.5)}}
-:root.escuro{--ac:#6b8efe;--bg:#0f1117;--card:#161922;--bg2:#1b1f2a;--bg3:#252a36;--tx:#e6e9ef;--tx2:#a3acbb;--tx3:#6b7383;--ln:#262b37;--ac2:#1e2a4d;--sh:0 8px 30px rgba(0,0,0,.5)}
+:root{--ac:#3b66f5;--ac2:#eaf0ff;--bg:#f8fafc;--card:#ffffff;--bg2:#f1f5f9;--bg3:#e2e8f0;--tx:#0f172a;--tx2:#475569;--tx3:#64748b;--ln:#e2e8f0;--red:#e5484d;--ora:#f5a524;--blu:#4772fa;--gre:#30a46c;--sh:0 8px 30px rgba(0,0,0,.12);--r:10px}
+@media (prefers-color-scheme:dark){:root:not(.claro){--ac:#6b8efe;--bg:#0f1117;--card:#161922;--bg2:#1b1f2a;--bg3:#252a36;--tx:#e6e9ef;--tx2:#a3acbb;--tx3:#8b94a5;--ln:#262b37;--ac2:#1e2a4d;--sh:0 8px 30px rgba(0,0,0,.5)}}
+:root.escuro{--ac:#6b8efe;--bg:#0f1117;--card:#161922;--bg2:#1b1f2a;--bg3:#252a36;--tx:#e6e9ef;--tx2:#a3acbb;--tx3:#8b94a5;--ln:#262b37;--ac2:#1e2a4d;--sh:0 8px 30px rgba(0,0,0,.5)}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:'cv11','ss01';-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--tx);-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -217,7 +217,7 @@ body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif,"A
  #app.det #det{height:86dvh;z-index:40}
  #veu.det{display:block}
 }
-#toast{width:max-content;max-width:min(92vw,460px)}#toast span{flex:1}
+#toast{width:max-content;max-width:min(92vw,460px)}#toast span{flex:1}.dMais{margin:4px 0 2px;border-top:1px solid var(--ln)}.dMais>summary{cursor:pointer;padding:10px 0;font-size:14px;font-weight:600;color:var(--tx2);list-style:none;display:flex;gap:8px;align-items:baseline}.dMais>summary::before{content:'›';display:inline-block;transition:.15s}.dMais[open]>summary::before{transform:rotate(90deg)}.dMais>summary small{font-weight:400;color:var(--tx3);font-size:12.5px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .fe-bx{margin-top:10px;background:var(--bg2,rgba(255,255,255,.04));border-radius:14px;padding:2px 6px 4px}.fe-bx>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.fe-bx>summary::-webkit-details-marker{display:none}.fe-bx>summary .fe-n{margin-left:auto;font-weight:400}.fe-bx>summary::after{content:'›';transform:rotate(90deg);transition:.2s;font-size:18px;margin-right:6px}.fe-bx[open]>summary::after{transform:rotate(-90deg)}
 </style>
@@ -475,10 +475,10 @@ function det(){const t=S.sel&&tk(S.sel);$('#veu').classList.toggle('det',!!t&&in
  <div class="campo"><span>Aviso</span><select id="dLemb">${(LEMB.some(([v])=>v===String(t.lemb??''))?LEMB:[...LEMB,[String(t.lemb),lembsTk(t).map(m=>m?durA(m)+' antes':'na hora').join(', ')]]).map(([v,n])=>`<option value="${v}"${String(t.lemb??'')===v?' selected':''}>${v===''?'Padrão ('+(lembsTk({...t,lemb:''}).map(m=>m?durA(m)+' antes':'na hora').join(' e ')||'sem aviso')+')':n}</option>`).join('')}</select></div>
  <div class="campo"><span>Prioridade</span><div class="prs">${PRI.map(([v,n])=>`<button data-act="dPri" data-v="${v}" class="${String(+t.pri||0)===v?'on':''}" style="color:${['var(--tx2)','var(--blu)','var(--ora)','var(--red)'][+v]}">${n}</button>`).join('')}</div></div>
  <div class="campo"><span>Lista</span><select id="dL"><option value="">📥 Caixa de entrada</option>${L.map(l=>`<option value="${l._id}"${t.l===l._id?' selected':''}>${E((l.emoji||'')+' '+l.nome)}${l.pasta?' · '+E(l.pasta):''}</option>`).join('')}</select></div>
- <div class="campo"><span>Duração</span><select id="dEst">${[['','Sem estimativa'],['15','15 min'],['30','30 min'],['45','45 min'],['60','1 h'],['90','1 h 30'],['120','2 h'],['180','3 h'],['240','4 h']].map(([v,n])=>`<option value="${v}"${String(t.est||'')===v?' selected':''}>${n}</option>`).join('')}</select></div>
+ <details class="dMais"${t.est||t.esp||t.link||(t.tags||[]).length||LS.get('dMais',false)?' open':''} ontoggle="LS.set('dMais',this.open)"><summary>Mais opções <small>duração, aguardando, contexto, etiquetas</small></summary><div class="campo"><span>Duração</span><select id="dEst">${[['','Sem estimativa'],['15','15 min'],['30','30 min'],['45','45 min'],['60','1 h'],['90','1 h 30'],['120','2 h'],['180','3 h'],['240','4 h']].map(([v,n])=>`<option value="${v}"${String(t.est||'')===v?' selected':''}>${n}</option>`).join('')}</select></div>
  <div class="campo"><span>Aguardando</span><input id="dEsp" value="${E(t.esp||'')}" placeholder="de quem? (a data vira o dia de cobrar)"></div>
  <div class="campo"><span>Contexto</span><div class="lin" style="flex-wrap:nowrap"><input id="dLink" type="url" value="${E(t.link||'')}" placeholder="link da nota, Drive, e-mail…" style="flex:1">${t.link?`<a class="btn sm" href="${E(t.link)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}</div></div>
- <div class="campo"><span>Etiquetas</span><input id="dTags" value="${E((t.tags||[]).join(', '))}" placeholder="separe por vírgula"></div>
+ <div class="campo"><span>Etiquetas</span><input id="dTags" value="${E((t.tags||[]).join(', '))}" placeholder="separe por vírgula"></div></details>
  <div class="grp">Subtarefas</div>${(t.sub||[]).map((s,i)=>`<div class="sub"><button class="ck${s.f?' f':''}" data-act="subTog" data-i="${i}">${s.f?I('ok'):''}</button><input type="text" value="${E(s.t)}" data-sub="${i}" aria-label="Subtarefa"><button class="ico" data-act="subDel" data-i="${i}" style="width:26px;height:26px">${I('x')}</button></div>`).join('')}
  <div class="sub">${I('mais')}<input type="text" id="subNova" placeholder="Adicionar subtarefa" aria-label="Nova subtarefa"></div>
  <div class="lin" style="margin:6px 0"><select id="dMod" style="flex:1"><option value="">📋 Usar um modelo de checklist…</option>${modelos().map((m,i)=>`<option value="${i}">${E(m.nome)} (${m.itens.length})</option>`).join('')}</select>${(t.sub||[]).length?`<button class="btn sm" data-act="salvaMod">Salvar como modelo</button>`:''}</div>
@@ -788,10 +788,10 @@ window.RUMO={paraWidget,comEmo,emoHab,importaTTApi,S,lerTx,nova,conclui,importaT
 if(!window.RUMO_TESTE)inicia();
 </script>
 <script src="celular.js?v=4"></script>
-<script src="avisos.js?v=4"></script>
+<script src="avisos.js?v=5"></script>
 <script src="menu.js?v=2"></script>
 <script src="cal.js?v=1"></script>
-<script src="abas.js?v=1"></script>
+<script src="abas.js?v=2"></script>
 <script src="ajustes.js?v=2"></script>
 </body>
 </html>

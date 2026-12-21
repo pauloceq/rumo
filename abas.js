@@ -54,7 +54,8 @@
   .ct.pass .n b{color:var(--tx3)}
   .ct-f{display:grid;grid-template-columns:52px 1fr;gap:8px;margin-bottom:14px}
   .ct-f input,.ct-f select{min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);font:inherit;font-size:15px;padding:0 10px;min-width:0}
-  .ct-f .l2{grid-column:1/-1;display:flex;gap:8px}.ct-f .l2>*{flex:1}`;
+  .ct-f .l2{grid-column:1/-1;display:flex;gap:8px}.ct-f .l2>*{flex:1}
+@media (max-width:560px){.ct-f .l2{flex-wrap:wrap}.ct-f .l2>input[type=date]{flex:1 1 100%}.ct-f .l2>select{flex:1 1 55%}.ct-f .l2>button{flex:1 1 35%}}`;
   document.head.appendChild(css);
 
   // ---------- barra de baixo
@@ -117,7 +118,7 @@
       foi = (r2.data || []).filter(a => a.id.startsWith('t-') || a.id.startsWith('h-'));
     } catch (er) { console.warn(er); }
     const nomeR = a => a.titulo === 'manha' ? 'Resumo da manhã' : a.titulo === 'noite' ? 'Pergunta do fim do dia' : a.titulo;
-    const item = (a, ja) => { const d = new Date(a.quando); return `<div class="av${ja ? ' ok' : ''}"><div class="h">${diaN(d) === 'Hoje' ? '' : diaN(d) + '<br>'}${hm(d)}</div><div class="t" data-sn="abre" data-u="${E(a.url || '')}"><b>${E(nomeR(a))}</b><small>${E(a.corpo || '')}</small></div>${ja ? '' : `<button data-sn="adiar" data-id="${E(a.id)}" data-k="${E(a.token)}" data-n="${E(a.titulo)}">Adiar</button>`}</div>`; };
+    const item = (a, ja) => { const d = new Date(a.quando); return `<div class="av${ja ? ' ok' : ''}"><div class="h">${diaN(d) === 'Hoje' ? '' : diaN(d) + '<br>'}${hm(d)}</div><div class="t" data-sn="abre" data-u="${E(a.url || '')}"><b>${E(nomeR(a))}</b><small>${E((a.corpo || '').replace(/(^|·\s*)(Hoje|Amanhã|Ontem),\s*/g, '$1'))}</small></div>${ja ? '' : `<button data-sn="adiar" data-id="${E(a.id)}" data-k="${E(a.token)}" data-n="${E(a.titulo)}">Adiar</button>`}</div>`; };
     p.innerHTML = `<h3><span>🔔 Avisos</span></h3>`
       + `<h4>Próximos</h4>${prox.length ? prox.map(a => item(a, false)).join('') : '<p class="pe">Nenhum aviso agendado.</p>'}`
       + (foi.length ? `<h4>Últimas 24 horas</h4>${foi.map(a => item(a, true)).join('')}` : '')

@@ -131,7 +131,7 @@
       const c = document.querySelector('#main .corpo'); if (!c || S.rota !== 'hoje' || c.querySelector('.av-off')) return;
       const p = 'Notification' in window ? Notification.permission : 'x';
       if (p === 'granted') return;
-      c.insertAdjacentHTML('afterbegin', `<div class="av-off" style="display:flex;gap:10px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,var(--bg));font-size:14px"><span style="flex:1">🔕 Este aparelho não está recebendo os avisos do Rumo.</span><button class="btn sm pri" data-act="ativaPush">Ativar</button></div>`);
+      c.insertAdjacentHTML('afterbegin', `<div class="av-off" style="display:flex;gap:10px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,var(--bg));font-size:14px"><span style="flex:1">${p === 'denied' ? '🔕 Os avisos estão <b>bloqueados</b> neste navegador. No Chrome: toque em ⋮ › Configurações › Notificações (ou no cadeado ao lado do endereço) e permita o Rumo.' : p === 'x' ? '🔕 Este navegador não recebe avisos. No iPhone, instale o Rumo na Tela de Início.' : '🔕 Este aparelho ainda não recebe os avisos do Rumo.'}</span>${p === 'default' ? '<button class="btn sm pri" data-act="ativaPush">Ativar</button>' : ''}</div>`);
     } catch (_) {}
   }
   const od2 = window.desenha;
