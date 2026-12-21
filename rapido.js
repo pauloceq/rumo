@@ -60,7 +60,7 @@
     }
     // atrasadas: tudo para amanhã num toque
     const g = q('#main .corpo > .grp.red');
-    if (g && !g.querySelector('[data-tr="atrAmanha"]')) g.insertAdjacentHTML('beforeend', '<button type="button" data-tr="atrAmanha">Tudo para amanhã</button>');
+    if (g && S.rota !== 'fechar' && !g.querySelector('[data-tr="atrAmanha"]')) g.insertAdjacentHTML('beforeend', '<button type="button" data-tr="atrAmanha">Tudo para amanhã</button>');
   }
 
   document.addEventListener('click', e => { const a = e.target.closest('[data-agt]'); if (a) { const el = q(`#main .tk[data-tk="${a.dataset.agt}"] .tt`); if (el) el.click(); else { S.sel = a.dataset.agt; try { det(); } catch (_) { desenha(); } } } });

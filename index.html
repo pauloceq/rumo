@@ -423,7 +423,7 @@ function vLista(titulo,f,ctx,o={}){let T=tarefas().filter(f).sort(ordT);let h=''
  const fe=o.feitas?tarefas().filter(o.feitas).sort((a,b)=>(b.fe||'').localeCompare(a.fe||'')).slice(0,30):[];
  if(!T.length&&!o.hoje)h=vazio(o.ve||'🎉',o.vt||'Nada por aqui.');
  const ordSel=`<select id="ordSel" title="Ordenar" style="padding:5px 8px;font-size:13px">${ORD.map(([k,n])=>`<option value="${k}"${LS.get('ord','auto')===k?' selected':''}>↕ ${n}</option>`).join('')}</select>`;
- return topo(titulo,(o.extra||'')+ordSel)+`<div class="corpo">${o.triagem&&T.length?`<button class="btn sm" data-act="triagem" style="margin:4px 0 6px">⚡ Organizar uma por uma (${T.length})</button>`:''}${o.semAdd?'':caixaAdd(o.ph)}${h}${fe.length?`<details class="fe-bx"${LS.get('feAb',false)?' open':''} ontoggle="LS.set('feAb',this.open)"><summary class="grp" style="color:var(--tx3)">Concluídas <span class="fe-n">${fe.length}</span></summary>${fe.map(t=>linhaTk(t,o)).join('')}</details>`:''}</div>`}
+ return topo(titulo,(o.extra||'')+ordSel)+`<div class="corpo">${o.triagem&&T.length?`<button class="btn sm" data-act="triagem" style="margin:4px 0 6px">⚡ Revisar tarefas uma a uma (${T.length})</button>`:''}${o.semAdd?'':caixaAdd(o.ph)}${h}${fe.length?`<details class="fe-bx"${LS.get('feAb',false)?' open':''} ontoggle="LS.set('feAb',this.open)"><summary class="grp" style="color:var(--tx3)">Concluídas <span class="fe-n">${fe.length}</span></summary>${fe.map(t=>linhaTk(t,o)).join('')}</details>`:''}</div>`}
 
 function vCal(){const md=LS.get('calModo','mes');if(md==='semana')return vSemana();if(md==='dia')return vDia();const m=S.calM||hoje().slice(0,7),[a,mm]=m.split('-').map(Number),ini=new Date(a,mm-1,1),h0=hoje();const st=new Date(ini);st.setDate(1-offS(ini));const dias=[...Array(42)].map((_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return iso(d)});const fim=dias[41];
  const T=tarefas().filter(t=>t.d),porD={};const add=(d,t,prev)=>{(porD[d]=porD[d]||[]).push({t,prev})};
@@ -793,7 +793,7 @@ if(!window.RUMO_TESTE)inicia();
 <script src="cal.js?v=1"></script>
 <script src="abas.js?v=3"></script>
 <script src="ajustes.js?v=2"></script>
-<script src="rapido.js?v=6"></script>
-<script src="noite.js?v=1"></script>
+<script src="rapido.js?v=7"></script>
+<script src="noite.js?v=2"></script>
 </body>
 </html>
