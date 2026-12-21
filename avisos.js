@@ -96,5 +96,40 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) limpa(); });
   // a notificação concluiu algo: atualiza a tela
   navigator.serviceWorker?.addEventListener('message', async e => { if (e.data === 'atualiza') { try { await puxa(); desenha(); } catch (_) {} } });
+  // Toda vez que o app abre: se o celular já deu permissão, garante que o servidor tem este aparelho.
+  // (A inscrição do Android pode expirar ou sumir depois de reinstalar o app; aí os avisos param sem dar erro.)
+  async function confere() {
+    try {
+      if (!S.user || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
+      const k = await chaves(), reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription(), novo = false;
+      if (sub && LS.get('push-pub', '') && LS.get('push-pub', '') !== k.pub) { await sub.unsubscribe(); sub = null; }
+      if (!sub) { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(k.pub) }); novo = true; }
+      const j = sub.toJSON(), ap = /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : /Windows/i.test(navigator.userAgent) ? 'Windows' : 'Outro';
+      const { data } = await sb.from('rumo_push').select('endpoint').eq('endpoint', j.endpoint).maybeSingle();
+      if (!data || novo) {
+        const { error } = await sb.from('rumo_push').upsert({ endpoint: j.endpoint, sub: j, aparelho: ap }, { onConflict: 'endpoint' });
+        if (error) throw error;
+        LS.set('push-ok', true); LS.set('push-pub', k.pub);
+        try { await salvaCfgServ(); } catch (_) {}
+        S.av = {}; LS.set('av', {}); revisaAvisos();
+        console.log('Rumo: aparelho registrado de novo para avisos');
+      }
+    } catch (e) { console.warn('confere avisos', e); }
+  }
+  setTimeout(confere, 2500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) confere(); });
+  window.RUMO_confere = confere;
+  // aviso na tela quando este aparelho não pode receber
+  function faixa() {
+    try {
+      const c = document.querySelector('#main .corpo'); if (!c || S.rota !== 'hoje' || c.querySelector('.av-off')) return;
+      const p = 'Notification' in window ? Notification.permission : 'x';
+      if (p === 'granted') return;
+      c.insertAdjacentHTML('afterbegin', `<div class="av-off" style="display:flex;gap:10px;align-items:center;padding:12px 14px;margin:0 0 10px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,var(--bg));font-size:14px"><span style="flex:1">🔕 Este aparelho não está recebendo os avisos do Rumo.</span><button class="btn sm pri" data-act="ativaPush">Ativar</button></div>`);
+    } catch (_) {}
+  }
+  const od2 = window.desenha;
+  window.desenha = function () { const r = od2.apply(this, arguments); faixa(); return r; };
   window.RUMO_adiar = folha;
 })();

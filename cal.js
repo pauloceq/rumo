@@ -73,7 +73,7 @@
   }
 
   function vListaCal() {
-    const sel = S.calD || hoje(), h0 = hoje(), ini = soma(sel, -dt(sel).getDay()), dias = [...Array(7)].map((_, i) => soma(ini, i));
+    const sel = S.calD || hoje(), h0 = hoje(), ini = soma(sel, -offS(dt(sel))), dias = [...Array(7)].map((_, i) => soma(ini, i));
     const P = porDia(dias[0], dias[6]);
     const habs = d => habitos().filter(h => !h.arq && habVale(h, d));
     const tem = d => (P[d] || []).length || habs(d).some(h => h.hora);
@@ -95,12 +95,12 @@
     const a = +(S.calD || hoje()).slice(0, 4), h0 = hoje();
     const P = porDia(`${a}-01-01`, `${a}-12-31`);
     const meses = [...Array(12)].map((_, m) => {
-      const ini = new Date(a, m, 1), n = new Date(a, m + 1, 0).getDate(), vaz = ini.getDay();
+      const ini = new Date(a, m, 1), n = new Date(a, m + 1, 0).getDate(), vaz = offS(ini);
       const cel = [...Array(vaz)].map(() => '<i></i>').concat([...Array(n)].map((_, i) => {
         const d = `${a}-${pad(m + 1)}-${pad(i + 1)}`, c = (P[d] || []).length;
         return `<span class="${c >= 4 ? 't3' : c >= 2 ? 't2' : c ? 't1' : ''}${d === h0 ? ' hj' : ''}" data-cv="anoDia" data-d="${d}" title="${c} tarefa(s)">${i + 1}</span>`;
       }));
-      return `<div class="m${h0.slice(0, 7) === `${a}-${pad(m + 1)}` ? ' at' : ''}"><h4>${MES[m]}</h4><div class="g">${DSc.map(w => `<b>${w[0].toUpperCase()}</b>`).join('')}${cel.join('')}</div></div>`;
+      return `<div class="m${h0.slice(0, 7) === `${a}-${pad(m + 1)}` ? ' at' : ''}"><h4>${MES[m]}</h4><div class="g">${DSo().map(w => `<b>${w[0].toUpperCase()}</b>`).join('')}${cel.join('')}</div></div>`;
     }).join('');
     return topo(String(a), ponto() + navB('ano')) + `<div class="corpo"><div class="cv-ano">${meses}</div><p style="color:var(--tx3);font-size:12px;margin-top:14px">Quanto mais forte a cor, mais tarefas no dia. Toque num dia para abrir.</p></div>`;
   }
