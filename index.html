@@ -782,4 +782,15 @@ const paraWidget=()=>{const H=hoje(),ab=tarefas().filter(t=>t&&!t.st&&t.d),hr=t=
  fl=(S.it.get('focolog')||{}).data||{},foco=ultimos(7).map(d=>Math.max(+fl[d]||0,+LS.get('foco-'+d,0)||0)),
  todas=tarefas().filter(Boolean),feitas=ultimos(7).map(d=>todas.filter(t=>t.st===1&&t.fe===d).length+todas.reduce((n,t)=>n+((t.feitos||[]).filter(f=>String(f).slice(0,10)===d).length),0)),feitas30=ultimos(30).map(d=>todas.filter(t=>t.st===1&&t.fe===d).length+todas.reduce((n,t)=>n+((t.feitos||[]).filter(f=>String(f).slice(0,10)===d).length),0)),
  agora=(typeof proximas==='function'?proximas():[]).slice(0,3).map(t=>({t:t.t,h:t.h||'',d:t.d||''}));
- return{at:new Date().toISOString().slice(0,19)+'Z',dia:H,hoje:hj,hab:hb,prox:pr,sem,agora,hist,foco,feitas,feitas30}
+ return{at:new Date().toISOString().slice(0,19)+'Z',dia:H,hoje:hj,hab:hb,prox:pr,sem,agora,hist,foco,feitas,feitas30}};
+window.RUMO={paraWidget,comEmo,emoHab,importaTTApi,S,lerTx,nova,conclui,importaTT,proxD,quandoTk,quandoHab,tarefas,listas,habitos,desenha,salva};
+if(!window.RUMO_TESTE)inicia();
+</script>
+<script src="celular.js?v=4"></script>
+<script src="avisos.js?v=3"></script>
+<script src="menu.js?v=1"></script>
+<script src="cal.js?v=1"></script>
+<script src="abas.js?v=1"></script>
+<script src="ajustes.js?v=2"></script>
+</body>
+</html>

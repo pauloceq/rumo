@@ -1,5 +1,5 @@
 // Rumo: abre rápido (guarda a casca do app) e mostra os avisos que o servidor manda.
-const V = 'rumo-v12';
+const V = 'rumo-v13';
 const FN = 'https://oggbfkdmbuwadoafnncd.supabase.co/functions/v1/rumo-push';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './celular.css?v=3', './celular.js?v=4', './badge-96.png', './avisos.js?v=3', './menu.js?v=1', './cal.js?v=1', './abas.js?v=1', './ajustes.js?v=2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
