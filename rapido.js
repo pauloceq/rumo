@@ -6,6 +6,19 @@
   const q = s => document.querySelector(s), qq = s => [...document.querySelectorAll(s)];
   const seg = () => { const x = new Date(hoje() + 'T12:00'); const n = ((8 - x.getDay()) % 7) || 7; return soma(hoje(), n); };
   let filaDesde = 0;
+  const agCache = { dia: '', em: 0, L: [] };
+  async function puxaAgenda() {
+    const H = hoje(); if (!S.user || puxaAgenda.ja) return; puxaAgenda.ja = true;
+    try {
+      const { data, error } = await sb.from('sc_registros').select('id,data').eq('data->>data', H);
+      if (error) throw error;
+      agCache.em = Date.now();
+      const L = (data || []).map(r => ({ id: r.id, ...r.data })).filter(r => r.hora && !r.lixeira && ['Reunião', 'Compromisso', 'Visita', 'Ação'].includes(r.tipo) && r.status !== 'feita');
+      const mud = JSON.stringify(L) !== JSON.stringify(agCache.L) || agCache.dia !== H;
+      agCache.dia = H; agCache.L = L;
+      if (mud && S.rota === 'hoje' && !document.activeElement?.matches('input,textarea,select')) desenha();
+    } catch (er) { console.warn('agenda do cérebro', er); } finally { puxaAgenda.ja = false; }
+  }
   setInterval(() => { if (S.fila?.length && navigator.onLine && !document.hidden && !document.activeElement?.matches('input,textarea,select,[contenteditable]') && !q('#det.on,#celFolha') && Date.now() - filaDesde > 30000 && !q('#main .corpo > .off-faixa')) try { desenha(); } catch (_) {} }, 15000);
   const DIAS = () => [['hoje', 'Hoje', hoje()], ['amanha', 'Amanhã', soma(hoje(), 1)], ['seg', 'Seg', seg()], ['sem', '+1 sem', soma(hoje(), 7)]];
 
@@ -32,11 +45,25 @@
     if (!nf) filaDesde = 0; else if (!filaDesde) filaDesde = Date.now();
     if (navigator.onLine && nf && filaDesde && Date.now() - filaDesde > 30000 && !q('#main .corpo > .off-faixa'))
       corpo.insertAdjacentHTML('afterbegin', `<div class="off-faixa" role="status">⏳ ${nf} ${nf === 1 ? 'alteração ainda não subiu' : 'alterações ainda não subiram'} para o servidor. Elas estão guardadas neste aparelho. <button type="button" class="btn sm" data-act="sincAgora">Tentar de novo</button></div>`);
+    // Hoje: agenda do dia em ordem de horário, juntando tarefas com hora e compromissos do Segundo cérebro
+    if (S.rota === 'hoje' && !corpo.querySelector('.ag-hoje')) {
+      const H = hoje(), T = abertas().filter(t => t.d === H && t.h).map(t => ({ h: t.h, t: t.t, id: t._id }));
+      const C = (agCache.dia === H ? agCache.L : []).map(r => ({ h: r.hora, t: (r.icone ? r.icone + ' ' : '') + (r.titulo || 'Compromisso'), sc: r.id, fim: r.horaFim }));
+      const L = [...T, ...C].sort((a, b) => a.h.localeCompare(b.h));
+      if (L.length) {
+        const ag = new Date().toTimeString().slice(0, 5);
+        const html = `<div class="ag-hoje"><div class="grp">🕒 Agenda de hoje</div>${L.map(x => `<${x.sc ? `a href="https://pauloceq.github.io/cerebro/#n-${x.sc}" target="_blank" rel="noopener"` : `div data-agt="${x.id}"`} class="ag-l${x.h < ag ? ' foi' : ''}"><b>${x.h}${x.fim ? '–' + x.fim : ''}</b><span>${E(x.t)}</span>${x.sc ? '<small>cérebro ↗</small>' : ''}</${x.sc ? 'a' : 'div'}>`).join('')}</div>`;
+        const ref = corpo.querySelector('.agora') || corpo.querySelector('.cel-dica') || corpo.querySelector('.cel-hero');
+        if (ref) ref.insertAdjacentHTML('afterend', html); else corpo.insertAdjacentHTML('afterbegin', html);
+      }
+      if (agCache.dia !== H || Date.now() - agCache.em > 3e5) puxaAgenda();
+    }
     // atrasadas: tudo para amanhã num toque
     const g = q('#main .corpo > .grp.red');
     if (g && !g.querySelector('[data-tr="atrAmanha"]')) g.insertAdjacentHTML('beforeend', '<button type="button" data-tr="atrAmanha">Tudo para amanhã</button>');
   }
 
+  document.addEventListener('click', e => { const a = e.target.closest('[data-agt]'); if (a) { const el = q(`#main .tk[data-tk="${a.dataset.agt}"] .tt`); if (el) el.click(); else { S.sel = a.dataset.agt; try { det(); } catch (_) { desenha(); } } } });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-tr]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -75,6 +102,7 @@
   .tr-ac button:active{transform:scale(.96)}
   .grp.red [data-tr="atrAmanha"]{margin-left:8px}
   .off-faixa{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ora) 18%,var(--card));font-size:14px}
+  .ag-hoje{margin:4px 0 12px}.ag-l{display:flex;gap:12px;align-items:baseline;padding:8px 12px;border-bottom:1px solid var(--ln);color:var(--tx);text-decoration:none;background:var(--card)}.ag-l:first-of-type{border-radius:12px 12px 0 0}.ag-l:last-child{border-radius:0 0 12px 12px;border-bottom:0}.ag-l b{font-variant-numeric:tabular-nums;min-width:48px;color:var(--ac)}.ag-l span{flex:1}.ag-l small{color:var(--tx3);font-size:12px}.ag-l.foi{opacity:.55}
   .tr-nota{font-size:17px;line-height:1}
   .tk .ck{position:relative}.tk .ck::after{content:'';position:absolute;inset:-10px}
   `;
