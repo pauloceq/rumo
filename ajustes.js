@@ -219,5 +219,15 @@
   };
   // "Usar modelo" no menu ⋯ (ao lado de Selecionar)
   new MutationObserver(() => { const m = q('#mm'); if (m && m.querySelector('[data-mm="sel"]') && !m.querySelector('[data-mod]')) m.querySelector('[data-mm="sel"]').insertAdjacentHTML('beforebegin', `<button class="it" data-mod="escolhe"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg><span>Usar modelo</span></button>`); }).observe(document.body, { childList: true });
+  // atalhos dos widgets: #nova-hoje e #nova-entrada abrem a caixa de nova tarefa
+  function atalho() {
+    const h = location.hash.slice(1);
+    if (h === 'nova-modelo') { history.replaceState(null, '', location.pathname + location.search + '#hoje'); try { rota(); } catch (_) {} setTimeout(escolheModelo, 300); return; }
+    if (!['nova-hoje', 'nova-entrada', 'nova-amanha'].includes(h)) return;
+    history.replaceState(null, '', location.pathname + location.search + '#' + (h === 'nova-entrada' ? 'entrada' : 'hoje'));
+    try { rota(); } catch (_) { S.rota = h === 'nova-entrada' ? 'entrada' : 'hoje'; desenha(); }
+    setTimeout(() => { q('[data-act="rapido"]')?.click(); if (h === 'nova-amanha') setTimeout(() => { const i = q('#qadd'); if (i) { i.value = 'amanhã '; i.dispatchEvent(new Event('input', { bubbles: true })); } }, 120); }, 250);
+  }
+  addEventListener('hashchange', atalho); setTimeout(atalho, 600);
   try { desenha(); } catch (_) {}
 })();
